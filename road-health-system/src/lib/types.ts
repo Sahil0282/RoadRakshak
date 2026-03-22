@@ -188,4 +188,6 @@ export interface Complaint {
   ai_photo_analysis?: string;    // LLM description of what's in the photo
   ai_match_score?: number;       // 0-100: how well description matches photo
   ai_match_verdict?: "match" | "mismatch" | "inconclusive"; // verification result
+  ai_detections?: unknown[];     // AI detection bounding boxes/areas (Detection[])
+  detection_summary?: string;    // e.g., "2 potholes, 1 crack detected"
 }

@@ -915,6 +915,14 @@ export default function ComplaintsDashboard({
                           </div>
                         )}
 
+                        {/* Detection Summary */}
+                        {complaint.detection_summary && (
+                          <div className="flex items-center gap-1.5 mt-2 px-2 py-1 rounded bg-orange-50 border border-orange-200">
+                            <Shield size={10} className="text-orange-600 shrink-0" />
+                            <span className="text-[9px] font-bold text-orange-700">{complaint.detection_summary}</span>
+                          </div>
+                        )}
+
                         {/* Bottom metadata */}
                         <div className="flex items-center gap-4 mt-2">
                           <span className="flex items-center gap-1 text-[11px] text-gray-400 font-medium">
@@ -1117,6 +1125,12 @@ function ComplaintDetail({
                   <p className="text-xs text-gray-600 leading-relaxed">
                     {complaint.ai_photo_analysis}
                   </p>
+                )}
+                {complaint.detection_summary && (
+                  <div className="flex items-center gap-2 mt-2 px-2.5 py-1.5 rounded-lg bg-orange-50 border border-orange-200">
+                    <Shield size={12} className="text-orange-600 shrink-0" />
+                    <span className="text-[10px] font-bold text-orange-700">{complaint.detection_summary}</span>
+                  </div>
                 )}
                 {complaint.ai_match_score != null && (
                   <div className="mt-2">

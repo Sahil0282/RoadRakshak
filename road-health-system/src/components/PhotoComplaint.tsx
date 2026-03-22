@@ -23,6 +23,8 @@ import {
 } from "lucide-react";
 import { ComplaintType, ComplaintSeverity } from "@/lib/types";
 import { addComplaint } from "@/lib/complaintStore";
+import { Detection } from "@/lib/detectionTypes";
+import ImageDetectionOverlay from "./ImageDetectionOverlay";
 
 /* ─── Constants ──────────────────────────────────────── */
 
@@ -62,6 +64,8 @@ type AnalysisResult = {
   ai_suggested_type?: string;
   ai_suggested_severity?: string;
   is_road_photo?: boolean;
+  detections?: Detection[];
+  detection_summary?: string;
 };
 
 /* ─── Component ──────────────────────────────────────── */
@@ -234,6 +238,8 @@ export default function PhotoComplaint({ onComplaintSubmitted }: PhotoComplaintP
         ai_photo_analysis: analysisResult?.ai_photo_analysis,
         ai_match_score: analysisResult?.ai_match_score,
         ai_match_verdict: analysisResult?.ai_match_verdict,
+        ai_detections: analysisResult?.detections,
+        detection_summary: analysisResult?.detection_summary,
       });
 
       setSubmittedId(result.id);
@@ -367,17 +373,29 @@ export default function PhotoComplaint({ onComplaintSubmitted }: PhotoComplaintP
               </div>
             ) : (
               <div className="space-y-3">
-                {/* Photo preview */}
+                {/* Photo preview with AI detection overlay */}
                 <div className="relative rounded-xl overflow-hidden group">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photoPreview} alt="Road condition" className="w-full h-auto rounded-xl object-cover max-h-[260px]" />
+                  {analysisResult?.detections && analysisResult.detections.length > 0 ? (
+                    <ImageDetectionOverlay
+                      imageUrl={photoPreview}
+                      detections={analysisResult.detections}
+                      showLabels={true}
+                      showConfidence={true}
+                      className="max-h-[400px]"
+                    />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={photoPreview} alt="Road condition" className="w-full h-auto rounded-xl object-cover max-h-[260px]" />
+                  )}
                   <button onClick={removePhoto}
-                    className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500">
+                    className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500 z-10">
                     <X size={16} />
                   </button>
-                  <div className="absolute bottom-2 left-2 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-[10px] font-medium flex items-center gap-1.5">
-                    <ImageIcon size={10} /> {photoFile?.name || "Photo uploaded"}
-                  </div>
+                  {!analysisResult?.detections && (
+                    <div className="absolute bottom-2 left-2 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-[10px] font-medium flex items-center gap-1.5">
+                      <ImageIcon size={10} /> {photoFile?.name || "Photo uploaded"}
+                    </div>
+                  )}
                 </div>
 
                 {/* AI Analysis Status */}
@@ -437,6 +455,14 @@ export default function PhotoComplaint({ onComplaintSubmitted }: PhotoComplaintP
 
                     {/* AI summary */}
                     <p className="text-xs text-gray-600 leading-relaxed">{analysisResult.ai_photo_analysis}</p>
+
+                    {/* Detection summary badge */}
+                    {analysisResult.detection_summary && (
+                      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-orange-50 border border-orange-200">
+                        <Shield size={14} className="text-orange-600 shrink-0" />
+                        <span className="text-xs font-bold text-orange-700">{analysisResult.detection_summary}</span>
+                      </div>
+                    )}
 
                     {/* Detected type + severity pills */}
                     {!editingAiFields ? (

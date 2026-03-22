@@ -8,6 +8,7 @@
  *     user's claim and returns a match score.
  */
 import { NextRequest, NextResponse } from "next/server";
+import { Detection, generateMockDetections } from "@/lib/detectionTypes";
 
 interface VerifyPhotoRequest {
   image_base64: string;
@@ -25,6 +26,8 @@ interface VerifyPhotoResponse {
   ai_suggested_severity?: string;
   ai_generated_description?: string;   // full description from analyze mode
   is_road_photo?: boolean;
+  detections?: Detection[];            // NEW: AI detection bounding boxes/areas
+  detection_summary?: string;          // NEW: e.g., "2 potholes, 1 crack detected"
 }
 
 const ANALYZE_PROMPT = `You are an AI road condition inspector for Maharashtra PWD (Public Works Department), India.
@@ -88,6 +91,7 @@ export async function POST(req: NextRequest) {
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
+    console.log("[verify-photo] API Key present:", !!apiKey, "Length:", apiKey?.length);
     if (!apiKey) {
       return NextResponse.json({
         ai_photo_analysis: "Photo analysis unavailable (no API key configured)",
@@ -113,7 +117,7 @@ export async function POST(req: NextRequest) {
       : VERIFY_PROMPT(complaint_type || "unknown", severity || "unknown", description || "");
 
     const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -126,8 +130,6 @@ export async function POST(req: NextRequest) {
           }],
           generationConfig: {
             temperature: 0.1,
-            // @ts-expect-error — thinkingConfig is valid for Gemini 2.5
-            thinkingConfig: { thinkingBudget: 0 },
           },
         }),
       }
@@ -162,7 +164,13 @@ export async function POST(req: NextRequest) {
     }
 
     if (isAnalyze) {
-      // ANALYZE MODE — return generated description, type, severity
+      // ANALYZE MODE — return generated description, type, severity + detections
+      const issueType = (parsed.issue_type as string) || "pothole";
+      const issueSeverity = (parsed.severity as string) || "medium";
+
+      // Generate mock detections based on AI-identified issue type
+      const detectionResult = generateMockDetections(issueType, issueSeverity, 800, 600);
+
       const result: VerifyPhotoResponse = {
         ai_photo_analysis: (parsed.photo_summary as string) || (parsed.reasoning as string) || "Photo analyzed",
         ai_generated_description: (parsed.description as string) || "",
@@ -173,10 +181,18 @@ export async function POST(req: NextRequest) {
         ai_suggested_type: parsed.issue_type as string | undefined,
         ai_suggested_severity: parsed.severity as string | undefined,
         is_road_photo: parsed.is_road_photo as boolean | undefined,
+        detections: detectionResult.detections,
+        detection_summary: detectionResult.summary,
       };
       return NextResponse.json(result);
     } else {
       // VERIFY MODE — compare with user's claim
+      const suggestedType = (parsed.suggested_type as string) || complaint_type || "pothole";
+      const suggestedSeverity = (parsed.suggested_severity as string) || severity || "medium";
+
+      // Generate detections based on suggested type
+      const detectionResult = generateMockDetections(suggestedType, suggestedSeverity, 800, 600);
+
       const result: VerifyPhotoResponse = {
         ai_photo_analysis: (parsed.photo_description as string) ||
           (parsed.reasoning as string) || "Photo analyzed",
@@ -189,6 +205,8 @@ export async function POST(req: NextRequest) {
         ai_suggested_type: parsed.suggested_type as string | undefined,
         ai_suggested_severity: parsed.suggested_severity as string | undefined,
         is_road_photo: parsed.is_road_photo as boolean | undefined,
+        detections: detectionResult.detections,
+        detection_summary: detectionResult.summary,
       };
       return NextResponse.json(result);
     }
