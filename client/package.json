@@ -1,0 +1,31 @@
+{
+  "name": "road-health-client",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Vite + React (JavaScript) frontend for the Road Condition Monitoring System (migrated from Next.js)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "framer-motion": "^12.42.2",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.574.0",
+    "papaparse": "^5.5.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^7.18.1",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.3.2",
+    "vite": "^6.0.7"
+  }
+}

@@ -15,3 +15,10 @@ road-health-system/node_modules/
 
 # ML model venv (large, local only)
 road-health-system/Cibil_Score_Model/.venv*/
+
+# Generated docs / scratch output
+*.pdf
+*.txt
+# keep dependency manifests that happen to be .txt
+!requirements.txt
+!**/requirements.txt
