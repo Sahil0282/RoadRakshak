@@ -18,7 +18,8 @@ road-health-system/Cibil_Score_Model/.venv*/
 
 # Generated docs / scratch output
 *.pdf
-*.txt
+*.tex
+*.png
 # keep dependency manifests that happen to be .txt
 !requirements.txt
 !**/requirements.txt

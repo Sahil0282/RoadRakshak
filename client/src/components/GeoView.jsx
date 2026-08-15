@@ -518,7 +518,7 @@ export default function GeoView() {
                   ${defects ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid ${border}"><div style="font-size:11px;color:${muted};text-transform:uppercase;letter-spacing:0.5px;font-weight:600;margin-bottom:6px">Defects & Roughness</div><table style="width:100%">${defects}</table></div>` : ""}
                 </div>`;
                 lyr.unbindPopup();
-                lyr.bindPopup(html, { className: cls, closeButton: true, maxWidth: 320 });
+                lyr.bindPopup(html, { className: cls, closeButton: true, maxWidth: 320, autoPanPaddingTopLeft: L.point(20, 100) });
                 lyr.openPopup();
               });
               lyr.on("mouseover", function () { this.setStyle({ weight: 10, opacity: 1 }); });
@@ -628,7 +628,7 @@ export default function GeoView() {
                 seg.landslide_prone     ? `<span style="background:#92400e;color:white;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600">🏔 Landslide</span>` : "",
                 seg.flood_prone         ? `<span style="background:#1d4ed8;color:white;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600">🌊 Flood</span>`     : "",
               ].filter(Boolean).join(" ");
-              return L.popup({ className: cls, closeButton: true, maxWidth: 310 }).setContent(
+              return L.popup({ className: cls, closeButton: true, maxWidth: 310, autoPanPaddingTopLeft: L.point(20, 100) }).setContent(
                 `<div style="font-family:-apple-system,sans-serif;min-width:240px;background:${bg};color:${txt};padding:16px;border-radius:10px;margin:-14px -20px;box-shadow:0 8px 32px rgba(0,0,0,0.18)">
                   <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
                     <span style="background:${highwayColorsRef.current[nh]||"#6b7280"};color:white;padding:3px 10px;border-radius:4px;font-size:13px;font-weight:600">${nh}</span>
@@ -724,7 +724,7 @@ export default function GeoView() {
               <span style="color:${statusClr};font-size:12px;font-weight:600">● ${COMPLAINT_STATUS_LABEL[c.status]}</span>
             </div>
           </div>`;
-        marker.bindPopup(popupHtml, { className: "light-popup", closeButton: true, maxWidth: 320 });
+        marker.bindPopup(popupHtml, { className: "light-popup", closeButton: true, maxWidth: 320, autoPanPaddingTopLeft: L.point(20, 100) });
         marker.bindTooltip(`<b>${c.title}</b><br/>${c.nh} · ${c.severity} severity`, { direction: "top", offset: [0, -size / 2] });
         complaintsGroup.addLayer(marker);
       });

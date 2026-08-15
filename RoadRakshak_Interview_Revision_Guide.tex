@@ -1,0 +1,1627 @@
+% =====================================================================
+%  RoadRakshak / Road Health System -- Interview Revision Guide
+%  Compile with:  pdflatex RoadRakshak_Interview_Revision_Guide.tex
+%  (run twice so the table of contents + hyperlinks resolve)
+%  Standard packages only. No external assets required.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+% ---------- colours ----------
+\definecolor{rk}{RGB}{234,88,12}        % road-orange
+\definecolor{rkdark}{RGB}{124,45,18}
+\definecolor{codebg}{RGB}{247,247,249}
+\definecolor{ansbg}{RGB}{236,250,240}
+\definecolor{ansframe}{RGB}{22,128,72}
+\definecolor{gapbg}{RGB}{253,240,238}
+\definecolor{gapframe}{RGB}{185,40,40}
+\definecolor{infobg}{RGB}{238,244,255}
+\definecolor{infoframe}{RGB}{37,99,180}
+
+% ---------- hyperref ----------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=rkdark,
+  urlcolor=infoframe,
+  citecolor=ansframe,
+  pdftitle={RoadRakshak Interview Revision Guide},
+  pdfauthor={Road Health System}
+}
+
+% ---------- headers / footers ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\lhead{\small\textcolor{rkdark}{RoadRakshak / Road Health System}}
+\rhead{\small\textit{Interview Revision Guide}}
+\cfoot{\thepage}
+
+% ---------- section styling ----------
+\titleformat{\section}{\Large\bfseries\color{rkdark}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{rk}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{rkdark}}{\thesubsubsection}{0.5em}{}
+
+% ---------- listings ----------
+\lstdefinestyle{mystyle}{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{gray!45},
+  xleftmargin=5pt,
+  xrightmargin=2pt,
+  aboveskip=8pt,
+  belowskip=8pt,
+  tabsize=2
+}
+\lstset{style=mystyle}
+
+% ---------- callout boxes ----------
+\newtcolorbox{interview}{
+  breakable, enhanced,
+  colback=ansbg, colframe=ansframe,
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  title=Interview Answer,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  boxrule=0.8pt, arc=2pt
+}
+\newtcolorbox{honest}{
+  breakable, enhanced,
+  colback=gapbg, colframe=gapframe,
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  title=Honest Gap / Don't Over-Claim,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  boxrule=0.8pt, arc=2pt
+}
+\newtcolorbox{keypoint}{
+  breakable, enhanced,
+  colback=infobg, colframe=infoframe,
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  title=Key Point,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  boxrule=0.8pt, arc=2pt
+}
+
+% handy macro for file paths
+\newcommand{\file}[1]{\texttt{\small #1}}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+% =====================================================================
+\begin{document}
+
+% ---------------- TITLE PAGE ----------------
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Huge\bfseries\color{rkdark} RoadRakshak\par}
+\vspace{0.3cm}
+{\LARGE Road Health \& Condition Monitoring System\par}
+\vspace{1.5cm}
+{\Large\bfseries Technical Interview Revision Guide\par}
+\vspace{0.5cm}
+{\large A deep, honest, concept-by-concept walkthrough\par}
+{\large built from the live code -- not from documentation\par}
+\vspace{2cm}
+
+\begin{tcolorbox}[width=0.85\textwidth, colback=codebg, colframe=rk, arc=3pt]
+\centering\small
+\textbf{Ground rule of this document:} every technical claim is taken from the
+actual source files and is cited with a real path. Where the project's own
+comments or the domain writeup over-claim, this guide flags the gap rather
+than repeating the marketing.
+\end{tcolorbox}
+
+\vfill
+{\large Prepared for: revision before a technical interview\par}
+{\small Stack at a glance: Next.js 16 (App Router) + React 19 + TypeScript $\;\cdot\;$ Python FastAPI ML service $\;\cdot\;$ Google Gemini $\;\cdot\;$ Twilio IVR\par}
+\vspace{0.5cm}
+{\small\textit{Compile: \texttt{pdflatex} (run twice)}\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{60-Second Elevator Pitch (Honest, Code-Accurate)}
+% =====================================================================
+
+RoadRakshak (internally also called the ``Road Health System'' / ``Road Raksha'')
+is a web platform for monitoring the condition of Maharashtra's highway network
+and collecting citizen complaints about road problems. It gives a Public Works
+Department (PWD) officer a single dashboard with five tools:
+
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{GeoView} -- an interactive Leaflet map of $\sim$16{,}000 highway
+        segments, colour-coded by condition, with a risk-hotspot layer and a
+        complaints layer.
+  \item \textbf{Road Registry} -- a sortable, filterable table of every segment
+        with a per-road ``CIBIL-style'' health score (0--100) and a slide-in
+        detail view.
+  \item \textbf{Inspection Scheduler} -- turns each segment's health score into a
+        priority, a recommended action, a next-due date and an estimated cost,
+        then aggregates to highway level.
+  \item \textbf{Complaints} -- a citizen reporting subsystem with three intake
+        channels: a phone IVR (Twilio), an in-browser voice/keypad widget, and an
+        AI-assisted photo upload.
+  \item \textbf{Reports} -- a three-stage pipeline that filters the dataset,
+        computes statistics, asks Gemini to narrate them, and produces a
+        downloadable PDF.
+\end{enumerate}
+
+\begin{keypoint}
+The system is \textbf{two runnable services}: (1) a Next.js app that serves
+the React UI \emph{and} hosts the server API routes, and (2) a separate Python
+FastAPI service that scores a single road with a trained RandomForest model.
+There is \textbf{no database} -- data lives in static CSV/JSON files, browser
+\file{localStorage}, and one in-memory array. Two external SaaS dependencies:
+Google Gemini (LLM) and Twilio (telephony).
+\end{keypoint}
+
+\begin{honest}
+Do not pitch this as a production, single-source-of-truth asset-management
+platform. It is an ambitious \textbf{techathon prototype}. Three different
+``health score'' formulas coexist and disagree; the real ML model is only
+invoked for one screen; the photo ``object detection'' boxes are randomly
+generated for the demo; and complaints are not durably persisted. All of this is
+defensible \emph{if you say it honestly} -- this guide shows you how.
+\end{honest}
+
+% =====================================================================
+\section{System Map (Hold the Whole Shape in Your Head)}\label{sec:map}
+
+Before any detail, here is the entire system as one picture: the two runnable
+services, the two external SaaS dependencies, the data stores, and which arrow
+talks to which. Every arrow is a real call in the code; the legend cites the
+file where it happens.
+
+\begin{lstlisting}[breaklines=false, basicstyle=\ttfamily\footnotesize]
+======================== BROWSER (the only client) ========================
+Next.js CLIENT -- one page: src/app/page.tsx (manual tab switching, no router)
+GeoView | RegistryTable | InspectionScheduler | ReportsPage | Complaints
+   |            |               |                  |             |
+  (a)          (b)             (c)                (d)           (e)
+   v            v               v                  v             v
++--------+  +----------+  +----------------+  +----------+  +------------+
+|public/ |  |public/   |  | NEXT.JS API    |  | browser  |  | FastAPI ML |
+|*.csv   |  |*.json    |  | ROUTES  (BFF)  |  | local-   |  | svc :8000  |
+|        |  |          |  | src/app/api/*  |  | Storage  |  | loads .pkl |
++--------+  +----------+  +----+------+----+  +----------+  +------------+
+                              (f)    (g)
+                               v      v
+                        +--------+  +---------------+
+                        | Google |  | Twilio cloud  | <--(h)-- phone call in
+                        | Gemini |  | (voice IVR)   |
+                        +--------+  +---------------+
+
+LEGEND  (each arrow is a real call; file cited):
+ (a) GeoView/dataLoader fetch CSV  -> dataLoader.ts:21 (road_registry,
+     inspection_history)
+ (b) GeoView fetch JSON -> GeoView.tsx:496,508 (ultimate_dataset, NH.geojson)
+ (c) ReportsPage/PhotoComplaint/ComplaintsDashboard -> /api/* JSON
+     (ReportsPage.tsx:171; PhotoComplaint.tsx:167; ComplaintsDashboard.tsx:338)
+ (d) CitizenIVR/PhotoComplaint write to localStorage (complaintStore.ts:45)
+ (e) AddRoadModal POST /score (scoring.ts:174) -- DORMANT, never opened
+ (f) verify-photo/parse-complaint/process-recording/reports-generate -> Gemini
+     (verify-photo/route.ts:119; reports/generate/route.ts:95)
+ (g) ivr/* routes <-> Twilio via TwiML XML (ivr/voice/route.ts:34)
+ (h) citizen dials the Twilio number -> webhook hits /api/ivr/voice
+
+IN-MEMORY store: globalThis._ivrComplaints lives INSIDE the API routes --
+  written by /api/ivr/process-recording (route.ts:185),
+  read by /api/ivr/complaints (route.ts:10), polled by the dashboard every 5s.
+\end{lstlisting}
+
+\begin{keypoint}
+Three things to notice in the map. (1) Most ``data'' is read straight from
+static files in \file{public/} -- the registry and map never go through an API
+route at all. (2) The Next.js API routes are the hub: they own the in-memory
+complaint store and are the only code that talks to Gemini and Twilio. (3) The
+FastAPI ML service sits off to the side and, as wired today, is reached by
+\emph{no} live UI action -- arrow (e) is dormant (explained in the Road-Detail
+flow trace, Section~\ref{sec:flows}).
+\end{keypoint}
+
+\section{Problem \& Motivation}
+% =====================================================================
+
+\subsection{The real-world problem (framing vocabulary)}
+
+Road-condition data in India is institutionally fragmented. A single physical
+highway may be owned and inspected by different authorities along its length --
+the National Highways Authority (NHAI), the State PWD, PMGSY (rural roads), or a
+municipality. Each keeps its own records, in its own format, on its own
+schedule. The consequences:
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{No unified view.} A planner cannot easily see ``which 50 segments
+        in the state are worst right now and what will they cost to fix.''
+  \item \textbf{Inconsistent metrics.} Condition is captured with different
+        instruments and indices.
+  \item \textbf{Citizen feedback is lost.} People who actually drive the roads
+        have no structured channel to report a pothole or a collapsed shoulder.
+\end{itemize}
+
+Two domain metrics matter throughout the code:
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{PCI -- Pavement Condition Index} (0--100). A composite ``how good
+        is this surface'' score; 100 = perfect, 0 = failed. In the dataset it is
+        a per-segment column (\file{pci\_score}).
+  \item \textbf{IRI -- International Roughness Index} (m/km). How rough the ride
+        is; lower is smoother. Column \file{iri\_value}.
+\end{itemize}
+
+The project's pitch is ``asset management for roads'': treat each segment as an
+asset with a credit-style health score (the ``Road-CIBIL'' metaphor, borrowed
+from India's CIBIL credit score), so deterioration can be tracked and
+maintenance prioritised like a loan portfolio.
+
+\begin{honest}
+The \emph{problem framing} above is legitimate and worth using verbatim in an
+interview. But the domain writeup that accompanied this project also makes
+\textbf{architecture} claims that the code contradicts (it mentions MongoDB, an
+append-only condition ledger, a single unified FastAPI backend, and ``no ML
+model''). None of those match the repository. Use the writeup for
+\emph{motivation and vocabulary only}; for anything technical, the code wins.
+See the cheat sheet in Section~\ref{sec:cheat}.
+\end{honest}
+
+% =====================================================================
+\section{Architecture: Services and How They Communicate}
+% =====================================================================
+
+\subsection{The two runnable services + two external dependencies}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Service} & \textbf{Role} & \textbf{Where (cited)} \\
+\midrule
+Next.js app & UI + server API routes (a ``backend-for-frontend'') &
+\file{road-health-system/src/} -- UI in \file{src/components/}, routes in \file{src/app/api/} \\
+FastAPI ML service & Scores one road 0--100 via a pickled RandomForest + formula &
+\file{Cibil\_Score\_Model/api/main.py} (uvicorn, port 8000) \\
+Google Gemini (ext.) & Transcription, complaint parsing, photo classification, report prose &
+called from several \file{src/app/api/} routes \\
+Twilio (ext.) & Phone IVR hotline (voice) &
+\file{src/app/api/ivr/*} (hand-written TwiML) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+There is also \textbf{offline ML training} (\file{Cibil\_Score\_Model/road\_cibil\_scoring.py}
+and \file{Road\_CIBIL\_Scoring.ipynb}) that produces \file{road\_cibil\_model.pkl}
+($\approx$45 MB). That is not a running service.
+
+\begin{keypoint}
+A useful one-liner: ``\emph{It's a Next.js full-stack app whose API routes act as
+a backend-for-frontend, plus a small standalone FastAPI microservice that owns
+the ML scoring. The Next layer talks to Gemini and Twilio; it talks to the ML
+service over plain HTTP JSON.}''
+\end{keypoint}
+
+\subsection{Four distinct communication mechanisms}
+
+\textbf{(A) Browser to Next API routes} -- ordinary \file{fetch} with JSON. The
+only client$\rightarrow$server call sites in the whole UI are:
+
+\begin{lstlisting}
+src/components/PhotoComplaint.tsx:167      -> POST /api/verify-photo
+src/components/ComplaintsDashboard.tsx:338 -> GET  /api/ivr/complaints  (polled every 5s)
+src/components/ReportsPage.tsx:171,189,210 -> POST /api/reports/aggregate|generate|pdf
+\end{lstlisting}
+
+\textbf{(B) Next app to Python ML service} -- HTTP POST JSON. This is the single
+place in the codebase where one service calls another over the network for
+scoring. From \file{src/lib/scoring.ts:172}:
+
+\begin{lstlisting}
+const ML_API = "http://localhost:8000";          // scoring.ts:25
+const res = await fetch(`${ML_API}/score`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(buildPayload(road)),       // ~30 flat features
+});
+\end{lstlisting}
+
+The request body (built by \file{buildPayload}, scoring.ts:121--169) looks like:
+
+\begin{lstlisting}
+{ "iri_value": 2.5, "potholes_per_km": 3, "rutting_depth_mm": 5,
+  "pci_score": 70, "lane_count": 2, "length_km": 1, "year_constructed": 2010,
+  "avg_daily_traffic": 5000, "surface_type": "bitumen", "terrain_type": "plain",
+  "flood_prone": 0, "ghat_section_flag": 0, ... }
+\end{lstlisting}
+
+The response (FastAPI \file{ScoreResponse}, schemas.py / main.py:220):
+
+\begin{lstlisting}
+{ "final_cibil_score": 72.34, "condition_category": "Fair", "pdi": 29.15,
+  "pseudo_cibil": 70.85, "ml_predicted_cibil": 75.2, "model_version": "v1.0",
+  "latency_ms": 4.2, "timestamp": "2026-..." }
+\end{lstlisting}
+
+CORS on the FastAPI side allows \file{localhost:3000} (main.py:125--135). The
+JSON is mapped back to the UI's \file{HealthScore} type by \file{mapToHealthScore}
+(scoring.ts:42).
+
+\textbf{(C) Next routes to Gemini} -- two styles coexist:
+\begin{itemize}[leftmargin=1.4em, itemsep=1pt]
+  \item Raw REST \file{fetch} to \file{generativelanguage.googleapis.com}:
+        \file{verify-photo/route.ts:120}, \file{parse-complaint/route.ts:29},
+        \file{ivr/process-recording/route.ts:209}.
+  \item The official SDK \file{@google/generative-ai}: only in
+        \file{reports/generate/route.ts:95} (\file{new GoogleGenerativeAI(apiKey)}).
+\end{itemize}
+
+\textbf{(D) Twilio $\leftrightarrow$ Next routes} -- Twilio posts
+form-encoded data; the routes reply with \textbf{TwiML XML strings}
+(\file{ivr/voice/route.ts:34}). To fetch the recording the route does an HTTP GET
+to Twilio's media URL with HTTP Basic auth built from env credentials
+(\file{process-recording/route.ts:101--109}).
+
+\begin{honest}
+The \file{twilio} npm package is in \file{package.json} (\texttt{"twilio":
+"\textasciicircum 5.12.2"}) but is \textbf{never imported} anywhere in
+\file{src}. All telephony is hand-written TwiML and raw \file{fetch}. If asked
+``did you use the Twilio SDK?'' the honest answer is ``no -- I generated the
+TwiML by hand and called the media API directly with Basic auth.''
+\end{honest}
+
+\subsection{Internal coupling inside the Next app}
+
+The IVR routes share state by importing each other's module-level functions
+(not via a database). \file{ivr/process-recording/route.ts} owns the in-memory
+store and exports \file{getIVRComplaints} / \file{addIVRComplaint}; these are
+imported by \file{ivr/complaints/route.ts:8}, \file{ivr/status/route.ts:9}, and
+\file{parse-complaint/route.ts:11}.
+
+\begin{honest}
+\file{/api/parse-complaint} has \textbf{no caller} in the app (verified by
+grep). Its doc-comment says it is for browser Web-Speech transcripts, but the
+in-browser voice widget actually writes straight to \file{localStorage} instead
+(Section~\ref{sec:complaints}). Treat \file{parse-complaint} as a standalone /
+partially-wired endpoint.
+\end{honest}
+
+% =====================================================================
+\section{End-to-End Flow Traces}\label{sec:flows}
+
+These four traces follow a single user action all the way through the real
+files, in order. Read a trace top-to-bottom and you can see the whole path in
+one place. (The component internals each step touches are detailed in
+Section~\ref{sec:frontend} and Section~\ref{sec:scores}.)
+
+\subsection{Flow A -- A citizen submits a PHOTO complaint}\label{sec:flow-photo}
+
+\begin{enumerate}[leftmargin=1.6em, itemsep=3pt]
+  \item User opens the \textbf{Complaints} tab; \file{page.tsx} renders the
+        sub-tab switcher, and the ``Submit Photo Report'' sub-tab mounts
+        \file{<PhotoComplaint>} (\file{src/app/page.tsx:254}).
+  \item User drops or selects a photo $\rightarrow$ \file{handleFileSelect} /
+        \file{handleDrop} $\rightarrow$ \file{processImage}, which downscales the
+        image to $\leq$1024\,px on a \texttt{<canvas>} and stores it as
+        \file{photoPreview} (\file{PhotoComplaint.tsx:106--135}).
+  \item A \file{useEffect} watching \file{photoPreview} fires \file{analyzePhoto}
+        \emph{automatically} -- no button press (\file{PhotoComplaint.tsx:195--199}).
+  \item \file{analyzePhoto} sends \file{POST /api/verify-photo} with
+        \texttt{\{ image\_base64, mode:"analyze" \}}
+        (\file{PhotoComplaint.tsx:167--171}).
+  \item The route strips the data-URL prefix and calls \textbf{Gemini} vision
+        (\file{gemini-2.5-flash}) with \file{ANALYZE\_PROMPT}
+        (\file{verify-photo/route.ts:119--136}); it parses the JSON and, if it is
+        a road photo, builds \textbf{mock} boxes via \file{generateMockDetections}
+        (\file{verify-photo/route.ts:172}); it returns
+        \texttt{\{ ai\_generated\_description, ai\_suggested\_type,
+        ai\_suggested\_severity, detections, detection\_summary \}}
+        (\file{verify-photo/route.ts:174--187}).
+  \item Back in the component, the AI fields \textbf{auto-fill} the form
+        (type / severity / description) (\file{PhotoComplaint.tsx:177--185}), and
+        \file{ImageDetectionOverlay} draws the boxes on a canvas over the image
+        (\file{PhotoComplaint.tsx:379}, \file{ImageDetectionOverlay.tsx:66--175}).
+  \item User fills name / phone / district and clicks Submit $\rightarrow$
+        \file{handleSubmit} makes a thumbnail and calls
+        \file{addComplaint(\{... source:"photo\_upload", photo\_url, ai\_*\})},
+        which writes to \textbf{browser localStorage} under the key
+        \texttt{roadrakshak\_complaints}
+        (\file{PhotoComplaint.tsx:207--243}, \file{complaintStore.ts:45--58}).
+  \item \file{onComplaintSubmitted()} fires $\rightarrow$ \file{page.tsx} bumps
+        \file{complaintRefresh} and switches the sub-tab to ``dashboard''
+        (\file{page.tsx:254--259}).
+  \item \file{ComplaintsDashboard} sees \file{refreshTrigger} change, reloads
+        \file{getAllComplaints()} from localStorage (it also polls IVR), and the
+        new complaint appears
+        (\file{ComplaintsDashboard.tsx:455--460, 463--475}).
+\end{enumerate}
+
+\begin{honest}
+The photo never touches the ML service or any database -- it lives only in
+\emph{that browser's} localStorage, so it is invisible on any other device. The
+boxes are random mock geometry; Gemini only \emph{classified} the photo.
+\end{honest}
+
+\subsection{Flow B -- A citizen calls the PHONE hotline}\label{sec:flow-phone}
+
+Pre-req: the Twilio number's ``A CALL COMES IN'' webhook points at
+\file{/api/ivr/voice}, and the app is reachable on a public URL (the status
+route literally prints ngrok instructions, \file{ivr/status/route.ts:42}).
+
+\begin{enumerate}[leftmargin=1.6em, itemsep=3pt]
+  \item Citizen dials the number $\rightarrow$ Twilio POSTs \file{/api/ivr/voice}.
+        The route returns TwiML: a Hindi greeting + \texttt{<Gather numDigits=1>}
+        for language; with no input it \texttt{<Redirect>}s to
+        \file{/api/ivr/record?lang=hi} (\file{ivr/voice/route.ts:34--52}).
+  \item Caller presses 1/2/3 $\rightarrow$ Twilio re-POSTs \file{/api/ivr/voice}
+        with \texttt{Digits}; the route maps it to hi/en/mr and redirects to
+        \file{/api/ivr/record?lang=...} (\file{ivr/voice/route.ts:28, 57--69}).
+  \item \file{/api/ivr/record} returns TwiML: a localized ``describe the problem
+        after the beep'' prompt + \texttt{<Record maxLength=60
+        action=/handle-recording recordingStatusCallback=/process-recording>}
+        (\file{ivr/record/route.ts:55--75}).
+  \item Caller speaks and hangs up. Twilio hits the \texttt{action} URL
+        \textbf{synchronously}: \file{/api/ivr/handle-recording} reads back a
+        ticket number and offers ``1 = file another, 2 = hang up''
+        (\file{ivr/handle-recording/route.ts:48--99}).
+  \item Separately, once the recording is saved, Twilio POSTs the
+        \texttt{recordingStatusCallback} to \file{/api/ivr/process-recording}
+        (the \textbf{async} pipeline); it ignores non-\texttt{completed} events
+        (\file{ivr/process-recording/route.ts:79--82}).
+  \item The route downloads the audio from Twilio's \texttt{RecordingUrl} using
+        HTTP Basic auth (\texttt{.wav}, falling back to \texttt{.mp3})
+        (\file{ivr/process-recording/route.ts:101--127}).
+  \item \file{transcribeWithGemini} sends the audio bytes (base64 inline) to
+        \textbf{Gemini} $\rightarrow$ a transcript
+        (\file{ivr/process-recording/route.ts:131--135, 200--259}).
+  \item \file{parseComplaintWithGemini} sends the transcript to \textbf{Gemini}
+        $\rightarrow$ structured JSON
+        \texttt{\{ complaint\_type, severity, road\_name, district, division,
+        urgency\_score \}}
+        (\file{ivr/process-recording/route.ts:142--146, 263--347}).
+  \item \file{addIVRComplaint} pushes the record into the \textbf{in-memory}
+        array \texttt{globalThis.\_ivrComplaints}
+        (\file{ivr/process-recording/route.ts:50--54, 163--185}).
+  \item \file{ComplaintsDashboard} polls \file{GET /api/ivr/complaints} every
+        5\,s; that route reads the same in-memory array and returns it with
+        stats (\file{ivr/complaints/route.ts:10--36}); the dashboard maps and
+        merges it and pops a toast for the new id
+        (\file{ComplaintsDashboard.tsx:336--435, 447--452}).
+\end{enumerate}
+
+\begin{honest}
+The in-memory store is wiped on server restart and is \emph{not} shared across
+serverless instances; the \file{twilio} SDK is not used (hand-written TwiML);
+and the phone path needs a public webhook URL, so in a laptop demo it usually is
+not live -- the browser-voice and photo paths are.
+\end{honest}
+
+\subsection{Flow C -- A user opens a ROAD DETAIL (and the score path)}\label{sec:flow-road}
+
+Setup: opening the \textbf{Registry} (or Scheduler) tab triggers
+\file{loadRoadRegistry()} once (\file{page.tsx:51--66}). That fetches the two
+CSVs, parses them with PapaParse, and scores \emph{every} road with the local
+\file{fallbackScore} heuristic -- \textbf{no ML, no API call}
+(\file{dataLoader.ts:20--152, 147}). The scored \file{roads} array flows as a
+prop into \file{RegistryTable} and \file{InspectionScheduler}.
+
+\begin{enumerate}[leftmargin=1.6em, itemsep=3pt]
+  \item User clicks a row in \file{RegistryTable} $\rightarrow$
+        \file{handleRowClick} toggles \file{selectedRoad}
+        (\file{RegistryTable.tsx:137--148, 356}).
+  \item \file{RegistryTable} renders an inline \file{InlineDetailCard} for that
+        road (\file{RegistryTable.tsx:489, 529, 696}). It reads the road's
+        existing \file{healthScore} fields directly (\file{pdi},
+        \file{pseudoCibil}, \file{mlPredictedCibil}, band) -- all from the
+        \textbf{fallback} score computed at load. It does \textbf{not} call the
+        ML service (its only scoring imports are \file{estimateRepairCost} /
+        \file{getInspectionInterval}, \file{RegistryTable.tsx:4}).
+  \item \emph{The intended ``upgrade to ML'' path:} the standalone
+        \file{RoadDetailModal.tsx} starts from the fallback score, then in a
+        \file{useEffect} calls \file{scoreRoad(road)} $\rightarrow$
+        \file{POST http://localhost:8000/score} $\rightarrow$ maps the hybrid
+        response and swaps \file{liveScore}
+        (\file{RoadDetailModal.tsx:39--45}, \file{scoring.ts:172--188}).
+\end{enumerate}
+
+\begin{honest}
+The wiring truth, confirmed by fresh grep: \file{RoadDetailModal.tsx} is
+\textbf{never imported} anywhere, so step 3 does not run in the app -- the
+registry's real detail view is \file{InlineDetailCard}, which stops at the
+fallback score. The \emph{other} \file{scoreRoad} caller, \file{AddRoadModal},
+is rendered only when \file{showAddModal} is true, and \textbf{nothing ever sets
+it true} (\file{page.tsx} has only \texttt{useState(false)} and
+\file{setShowAddModal(false)}). Net effect: \textbf{as wired today, no UI action
+reaches the FastAPI /score service} -- it is built and correct but dormant, and
+the fallback heuristic is what the user sees everywhere. This refines, with new
+evidence, the ``two ML call sites'' statements in the RoadDetailModal subsection
+and in Section~\ref{sec:scores}: those name the code's \emph{call sites}, not
+their \emph{reachability}.
+\end{honest}
+
+\subsection{Flow D -- A user generates a REPORT}\label{sec:flow-report}
+
+\begin{enumerate}[leftmargin=1.6em, itemsep=3pt]
+  \item User picks a report type + filters in \file{ReportsPage} and clicks
+        Generate $\rightarrow$ \file{handleGenerate} runs a 3-step state machine
+        (\file{ReportsPage.tsx:161--230}).
+  \item \textbf{Step 1 (\texttt{aggregating}):} \file{POST /api/reports/aggregate}
+        with the filter payload (\file{ReportsPage.tsx:171--175}). The route
+        reads \file{public/road\_registry.csv} + \file{inspection\_history.csv}
+        from disk via \file{fs}, parses with a hand-written RFC-4180 parser,
+        computes its \textbf{own} \file{cibilFromPci} score
+        (\texttt{0.6*PCI + 0.4*IRInorm}), joins inspections on a normalized
+        \texttt{SEG-\#\#\#\#} key, then calls \file{applyFiltersAndAggregate} and
+        returns a \file{ReportSummary} of $\sim$30 metrics
+        (\file{aggregate/route.ts:86--188}, \file{reportAggregator.ts:237--477}).
+        \emph{Produces: all the numbers.}
+  \item \textbf{Step 2 (\texttt{generating}):} \file{POST /api/reports/generate}
+        with that summary (\file{ReportsPage.tsx:189--193}). The route sends a
+        \emph{compact} version to \textbf{Gemini} via the SDK with a strict
+        ``use only these numbers'' prompt, trying three model names; on any
+        failure it builds a deterministic \file{generateTemplateReport} from the
+        same numbers, and returns \texttt{\{ narrative, reportTitle,
+        usedFallback \}} (\file{generate/route.ts:55--121, 124--312}).
+        \emph{Produces: the prose narrative.}
+  \item \textbf{Step 3 (\texttt{building\_pdf}):} \file{POST /api/reports/pdf}
+        with \texttt{\{ narrative, summary, reportTitle \}}
+        (\file{ReportsPage.tsx:210--214}). The route converts the markdown to a
+        styled, A4-width HTML string (PWD header, KPI cards, tables) and returns
+        \texttt{\{ html \}} (\file{pdf/route.ts:1--40}). \emph{Produces: the
+        printable HTML.}
+  \item \file{ReportsPage} stores \file{html}, renders the narrative with
+        react-markdown, and on download dynamically imports \file{jspdf} +
+        \file{html2canvas}, rasterizes the HTML, and slices it into A4 pages
+        \textbf{client-side} (\file{ReportsPage.tsx:223, 238--366}).
+\end{enumerate}
+
+\begin{honest}
+The split is the safeguard: numbers are computed in code (the aggregate route);
+the LLM only writes prose and never sees raw records, so it cannot invent
+figures. The system still produces a full report with no Gemini key, via the
+template fallback.
+\end{honest}
+
+\section{Frontend Deep-Dive (Component by Component)}\label{sec:frontend}
+% =====================================================================
+
+This is the largest section because the frontend is the main body of work.
+Stack: Next.js 16.1.6 App Router, React 19.2.3, TypeScript, Tailwind CSS v4,
+Framer Motion, Leaflet, Recharts, lucide-react. The React Compiler is enabled
+(\file{next.config.ts}: \texttt{reactCompiler: true}).
+
+\begin{keypoint}
+Architectural shape to remember: the \textbf{entire dashboard is one client
+component} (\file{src/app/page.tsx}) that does \textbf{manual tab routing}.
+There is no Next.js route navigation between the five tools -- they are
+conditional renders inside a single page. State that is shared across tools
+lives in \file{page.tsx}; everything else is local to each component.
+\end{keypoint}
+
+\subsection{\file{src/app/page.tsx} -- the orchestrator}
+
+\textit{Connects to:} it \emph{is} the app (Next route \file{/}); nothing renders
+it. It renders \file{Navbar} plus exactly one tool component per tab, mounts the
+floating \file{CitizenIVR} on most tabs, and conditionally renders
+\file{AddRoadModal}. It owns \file{roads} (from \file{loadRoadRegistry}) and
+passes \file{roads}/\file{filteredRoads} down; it receives the callbacks
+\file{onNavigate}, \file{onAdd}, and \file{onComplaintSubmitted}.
+
+A single \file{"use client"} component. It owns the cross-cutting state:
+
+\begin{itemize}[leftmargin=1.4em, itemsep=1pt]
+  \item \file{currentPage} -- which of \texttt{landing | registry | scheduling |
+        geoview | reports | complaints} is shown (page.tsx:40).
+  \item \file{roads} -- the loaded registry, fetched \emph{lazily} only when the
+        registry or scheduling tab is first opened (page.tsx:51--66).
+  \item \file{filters} + memoised \file{filteredRoads} / \file{filterOptions}
+        (page.tsx:85--117).
+  \item \file{complaintRefresh} -- a counter bumped to force the complaints
+        dashboard to reload (page.tsx:48).
+\end{itemize}
+
+Two implementation details worth being able to explain:
+
+\textbf{1. Fake tab-loading transition.} \file{navigate()} (page.tsx:68--83) sets
+a \file{tabLoading} flag, waits 700\,ms via \file{setTimeout}, then swaps the
+page. This is purely cosmetic -- it shows an animated overlay (\file{tabIcon})
+to make tab switches feel ``heavy.''
+
+\textbf{2. Client-side CSV export.} \file{handleExportCSV} (page.tsx:127--154)
+builds a CSV string from \file{filteredRoads}, wraps it in a \file{Blob}, and
+triggers a download with a temporary \texttt{<a>} element. No server involved.
+
+\begin{lstlisting}
+const blob = new Blob([csvRows.join("\n")], { type: "text/csv" });
+const url  = URL.createObjectURL(blob);
+const a    = document.createElement("a");
+a.href = url; a.download = `road_registry_export_${date}.csv`; a.click();
+\end{lstlisting}
+
+\subsection{Navigation shell: \file{Navbar.tsx} (and the dead \file{Sidebar.tsx})}
+
+\textit{Connects to:} rendered by \file{page.tsx} on every non-landing tab; its
+only outward call is \file{onNavigate(page)} back to \file{page.tsx}'s
+\file{navigate()}. \file{Sidebar.tsx} is rendered by nothing.
+
+\file{Navbar.tsx} is a floating ``glass'' pill. Its only non-trivial logic is a
+\textbf{sliding active-tab indicator}: it measures the active button with
+\file{getBoundingClientRect()} inside a \file{useLayoutEffect} and recomputes on
+resize (Navbar.tsx:35--56). Props: \file{currentPage}, \file{onNavigate}.
+
+\begin{honest}
+\file{src/components/Sidebar.tsx} exists (a ``RoadCIBIL / India PWD'' sidebar
+with ``Soon'' badges) but is \textbf{never imported}. It is dead/legacy code.
+Likewise the top-level \file{demo/} folder is a separate static HTML+Leaflet
+prototype -- the ancestor of GeoView -- not part of the running app. Don't
+present either as live.
+\end{honest}
+
+\subsection{\file{GeoView.tsx} -- the interactive map (1212 lines)}
+
+\textit{Connects to:} rendered by \file{page.tsx} on the geoview tab (takes no
+props); it fetches \file{/ultimate\_dataset.json} and \file{/NH.geojson}
+directly from \file{public/} -- no API route. \file{page.tsx} mounts
+\file{CitizenIVR} alongside it.
+
+The richest single component. It uses \textbf{plain Leaflet}, not React-Leaflet
+components, and dynamically imports Leaflet to avoid SSR problems
+(GeoView.tsx:473). All Leaflet objects are stored in \file{useRef} (the map, the
+tile layer, per-highway GeoJSON layers, marker groups) so React re-renders never
+rebuild the map (GeoView.tsx:242--253).
+
+\textbf{Data join.} It fetches two files and joins them by feature id
+(GeoView.tsx:494--517):
+\begin{itemize}[leftmargin=1.4em, itemsep=1pt]
+  \item \file{/ultimate\_dataset.json} -- per-segment attributes, keyed by
+        highway then feature id ($\approx$23 MB).
+  \item \file{/NH.geojson} -- the line geometry.
+\end{itemize}
+
+\textbf{Three layer modes} (\texttt{conditions | risk | complaints}) toggled by
+\file{applyLayerMode}, which adds/removes Leaflet layers (GeoView.tsx:311--347):
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Conditions:} each segment is coloured good / average / very\_bad;
+        clicking opens a hand-built HTML popup of every attribute and defect
+        metric (GeoView.tsx:538--629).
+  \item \textbf{Risk:} a percentile-calibrated flag score, \file{computeRiskFlags}
+        (GeoView.tsx:172--204), plus a hairpin-turn detector \file{hasSharpTurn}
+        using bearing changes between coordinates (GeoView.tsx:209--226). Markers
+        are capped at 500, sorted by severity, for performance
+        (GeoView.tsx:754--763).
+  \item \textbf{Complaints:} 15 hard-coded \file{SEED\_COMPLAINTS} pinned to NH
+        coordinates (GeoView.tsx:131--147).
+\end{itemize}
+
+Other features: a theme cycler that swaps tile-server URLs
+(light/satellite/dark/vintage, GeoView.tsx:415--438) and a client-side search
+index over all segments (GeoView.tsx:441--464).
+
+\begin{honest}
+GeoView's complaints layer (\file{SEED\_COMPLAINTS}) is \textbf{demo data,
+separate} from the real complaint store used by the Complaints dashboard. The
+map does not show actual citizen submissions. Also: the map's condition colours
+come from the dataset's own \file{condition} field, \emph{not} from any of the
+three computed health scores -- so ``map colour'' and ``registry CIBIL band'' are
+independent.
+\end{honest}
+
+\subsection{\file{RegistryTable.tsx} -- the asset table (1193 lines)}
+
+\textit{Connects to:} rendered by \file{page.tsx} (registry tab) with
+\file{roads=\{filteredRoads\}}. On row click it renders its \emph{own}
+\file{InlineDetailCard} inline (\file{RegistryTable.tsx:696}); it never opens
+\file{RoadDetailModal} and never calls the ML service.
+
+Receives \file{roads: RoadWithScore[]} as a prop (already scored by the bulk
+loader). Pure client-side interactivity:
+
+\begin{itemize}[leftmargin=1.4em, itemsep=1pt]
+  \item Sort (\file{sortKey}/\file{sortDir}), pagination (\file{page}/\file{perPage}),
+        and a table-vs-cards view toggle (RegistryTable.tsx:90--95).
+  \item Row click toggles \file{selectedRoad} and expands an inline
+        \file{InlineDetailCard} (RegistryTable.tsx:139--148, 489).
+\end{itemize}
+
+Colour helpers map band$\rightarrow$colour and score$\rightarrow$colour
+(\file{getColor}, RegistryTable.tsx:82). All numbers are pre-computed; this
+component does no scoring itself.
+
+\subsection{\file{RoadDetailModal.tsx} -- the only screen that ``upgrades'' to ML}
+
+\textit{Connects to:} \textbf{nothing} -- this standalone file is never imported
+(verified). The registry's live detail view is \file{InlineDetailCard} inside
+\file{RegistryTable}; the scheduler has a \emph{separate} local
+\file{RoadDetailModal} (\file{InspectionScheduler.tsx:1251}). So the
+fallback$\rightarrow$ML upgrade described below exists in code but is unreachable
+in the running UI (see Flow~C, Section~\ref{sec:flow-road}).
+
+A slide-in panel for one road. The key behaviour: it \textbf{starts with the
+fallback score} (already on the road object) and then asynchronously \emph{upgrades}
+to the real ML score by calling the FastAPI service (RoadDetailModal.tsx:39--45):
+
+\begin{lstlisting}
+useEffect(() => {
+  let cancelled = false;
+  scoreRoad(road).then((score) => {                 // -> POST localhost:8000/score
+    if (!cancelled) { setLiveScore(score); setMlLoading(false); }
+  });
+  return () => { cancelled = true; };
+}, [road.road_id]);
+\end{lstlisting}
+
+The UI shows ``ML scoring...'' then ``checkmark ML v1.0''. It renders the five
+condition parameters as bars, a 0--1000 rating gauge, a details grid, risk tags,
+and the inspection history.
+
+\begin{keypoint}
+This component (and \file{AddRoadModal.tsx}) are the \textbf{only} two places in
+the whole UI that actually hit the Python ML service. Everywhere else uses the
+local fallback heuristic. Internalise this -- it is the crux of the
+``three scoring systems'' story (Section~\ref{sec:scores}).
+\end{keypoint}
+
+\subsection{\file{AddRoadModal.tsx} -- add a segment (494 lines)}
+
+\textit{Connects to:} imported and rendered by \file{page.tsx:367}, but only when
+\file{showAddModal} is true -- and nothing ever sets it true. It is the one
+component that calls FastAPI \file{/score} (\file{scoreRoad}, line 165) and hands
+the scored road back via \file{onAdd}; in practice it is currently unreachable
+(see Flow~C, Section~\ref{sec:flow-road}).
+
+A form that builds a \file{RoadRecord}, calls \file{scoreRoad()} to get the ML
+health score (AddRoadModal.tsx:165), then hands the scored road back to
+\file{page.tsx} via \file{onAdd} (\file{handleAddRoad}, page.tsx:122--125), which
+prepends it to the in-memory \file{roads} array. The new road is \textbf{not
+persisted} -- it disappears on refresh.
+
+\subsection{\file{InspectionScheduler.tsx} -- prioritisation engine UI (1780 lines)}
+
+\textit{Connects to:} rendered by \file{page.tsx} (scheduling tab) with the
+\file{roads} prop; it calls \file{generateInspectionSchedule} /
+\file{computeScheduleSummary} from \file{scheduler.ts} (which read each road's
+\emph{fallback} \file{healthScore}); it opens its own local
+\file{RoadDetailModal} and record-inspection modal, and
+\file{recalculateAfterInspection} updates local state only.
+
+Takes \file{roads} and computes a segment-level schedule inside a \file{useMemo}
+using two functions from \file{src/lib/scheduler.ts}:
+
+\begin{lstlisting}
+const schedule = useMemo(
+  () => generateInspectionSchedule(localRoads, monsoonMode),  // scheduler.ts:318
+  [localRoads, monsoonMode]);
+const summary  = useMemo(() => computeScheduleSummary(schedule), [schedule]);
+const allHighways = useMemo(() => aggregateHighways(schedule).slice(0, 7), [schedule]);
+\end{lstlisting}
+
+What \file{generateInspectionSchedule} does per road (scheduler.ts):
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item Reads the road's \file{healthScore} (the \emph{fallback} score from the
+        bulk load) for \file{finalCibilScore}, \file{pdi}, etc.
+  \item \textbf{Priority} from CIBIL + overdue status (\file{cibilToPriority},
+        scheduler.ts:93).
+  \item \textbf{Action} from a 9-tier threshold ladder
+        (\file{getCibilActionType}, scheduler.ts:102) -- e.g.
+        \texttt{emergency\_reconstruction} below 15, up to \texttt{monitoring\_only}.
+  \item \textbf{Risk multipliers} (flood, landslide, ghat, heavy traffic, age...)
+        shrink the inspection interval (\file{computeRiskFlags},
+        scheduler.ts:163).
+  \item \textbf{Decay rate} from inspection history if available, else a synthetic
+        estimate from age + distress (scheduler.ts:209--271).
+  \item \textbf{Next-due date} relative to a fixed ``today'' constant.
+\end{itemize}
+
+The UI also has a multi-tab \textbf{Record Inspection} modal: editing distress
+sliders re-derives a preview score, and submitting calls
+\file{recalculateAfterInspection} (scheduler.ts:461) to live-update the road's
+score and pop a band-change toast. It contains its own private
+\file{RoadDetailModal} (InspectionScheduler.tsx:1251), distinct from the
+top-level one.
+
+\begin{honest}
+The scheduler is driven by \file{road.healthScore}, which is the \textbf{fallback
+heuristic} -- it never calls the ML service. Also a hard-coded date is used as
+``today'': \texttt{const TODAY = new Date(2026, 1, 19)} (scheduler.ts:76). Several
+files hard-code 2026 as the current year (scheduler, fallback formula, reports
+decay). It works now but will silently drift as the calendar moves.
+\end{honest}
+
+\subsection{The Complaint Subsystem (three components)}\label{sec:complaints}
+
+This is the most ``full-stack'' feature. Three intake paths funnel into one
+dashboard.
+
+\subsubsection{\file{CitizenIVR.tsx} -- the in-browser ``phone'' widget (681 lines)}
+
+\textit{Connects to:} mounted as a floating widget by \file{page.tsx} on most
+tabs; it writes complaints \emph{directly} to localStorage via \file{addComplaint}
+(no API, no Gemini) and calls \file{onComplaintSubmitted} so \file{page.tsx} bumps
+\file{complaintRefresh}.
+
+A floating fake phone. It is a \textbf{fully client-side} step machine
+(\file{IVRStep}: greeting $\rightarrow$ language $\rightarrow$ name $\rightarrow$
+... $\rightarrow$ confirm). It uses:
+
+\begin{itemize}[leftmargin=1.4em, itemsep=1pt]
+  \item The browser \textbf{Web Speech API} (\file{webkitSpeechRecognition}) for
+        voice input (CitizenIVR.tsx:206--242).
+  \item \file{speechSynthesis} to read prompts aloud (CitizenIVR.tsx:118--127).
+\end{itemize}
+
+On confirm it writes \textbf{directly to \file{localStorage}} via
+\file{addComplaint(\{... source: "ivr\_voice"\})} (CitizenIVR.tsx:381--399). It
+does \textbf{not} call any API and does not use Gemini.
+
+\subsubsection{\file{PhotoComplaint.tsx} -- AI-assisted photo report (640 lines)}
+
+\textit{Connects to:} rendered by \file{page.tsx} inside the complaints tab
+(photo sub-tab); it calls \file{POST /api/verify-photo}, renders
+\file{ImageDetectionOverlay}, stores via \file{addComplaint} (localStorage), and
+on success calls \file{onComplaintSubmitted} -- \file{page.tsx} then bumps the
+refresh and switches to the dashboard sub-tab. (Full path: Flow~A,
+Section~\ref{sec:flow-photo}.)
+
+Upload or camera capture. On image load it downscales to $\leq$1024\,px on a
+canvas (PhotoComplaint.tsx:106--135), then \textbf{auto-calls}
+\file{POST /api/verify-photo} in \texttt{analyze} mode (PhotoComplaint.tsx:163--199).
+Gemini returns an issue type, severity and description, which the form
+\textbf{auto-fills}. Detections are drawn via \file{ImageDetectionOverlay}. On
+submit, everything (photo data URL, thumbnail, AI fields, detections) is stored
+to \file{localStorage} via \file{addComplaint(\{... source: "photo\_upload"\})}
+(PhotoComplaint.tsx:226--243).
+
+\subsubsection{\file{ImageDetectionOverlay.tsx} -- canvas boxes}
+
+\textit{Connects to:} rendered only by \file{PhotoComplaint} when
+\file{analysisResult.detections} exist; it is purely presentational (a canvas
+over the image) and makes no calls.
+
+Draws bounding boxes (potholes/debris) and filled polygons (cracks/waterlogging)
+on a \texttt{<canvas>} overlaid on the photo, with labels and a legend
+(ImageDetectionOverlay.tsx:66--175).
+
+\begin{honest}
+The boxes are \textbf{not from a vision model}. They come from
+\file{generateMockDetections} in \file{src/lib/detectionTypes.ts:38}, which is
+literally \file{Math.random()} positions seeded by the AI-chosen issue type
+(detectionTypes.ts:53--119, comment: ``Generate mock detection data for demo
+purposes''). \textbf{Gemini does the classification} (what kind of issue, how
+severe); the rectangles are decorative. Never call this ``object detection.''
+\end{honest}
+
+\subsubsection{\file{ComplaintsDashboard.tsx} -- the ops console (1281 lines)}
+
+\textit{Connects to:} rendered by \file{page.tsx} (complaints tab, dashboard
+sub-tab) with \file{refreshTrigger=\{complaintRefresh\}}; it reads localStorage
+via \file{getAllComplaints} and polls \file{GET /api/ivr/complaints}, merging
+both streams. (Full path: Flow~B, Section~\ref{sec:flow-phone}.)
+
+The reviewer's screen. Data flow:
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item On mount: \file{seedDemoComplaints(4)}, load \file{localStorage}
+        complaints, fetch IVR ones (ComplaintsDashboard.tsx:438--444).
+  \item \textbf{Polls \file{GET /api/ivr/complaints} every 5 seconds}
+        (\file{setInterval}, ComplaintsDashboard.tsx:447--452).
+  \item Maps the raw IVR record shape into the unified \file{Complaint} type
+        (ComplaintsDashboard.tsx:343--408).
+  \item Fires toast + sound notifications for newly-seen ids
+        (ComplaintsDashboard.tsx:412--429).
+  \item \textbf{Merges} \file{localStorage} + IVR complaints by id in a
+        \file{useMemo} (ComplaintsDashboard.tsx:463--475).
+  \item Status changes go through \file{updateComplaintStatus()} (localStorage).
+\end{itemize}
+
+\begin{keypoint}
+Mental model of the complaint plumbing: \emph{phone calls} land in the
+\textbf{server's in-memory array} (via Twilio + Gemini); \emph{browser voice} and
+\emph{photo} reports land in the \textbf{browser's localStorage}. The dashboard
+is the only place they are unified -- by polling the server array and merging it
+with localStorage on the client.
+\end{keypoint}
+
+\subsection{\file{ReportsPage.tsx} -- the 3-stage report pipeline (987 lines)}
+
+\textit{Connects to:} rendered by \file{page.tsx} (reports tab; takes no props);
+it drives the three report routes in sequence and builds the PDF client-side.
+(Full path: Flow~D, Section~\ref{sec:flow-report}.)
+
+Self-documented at the top of the file (ReportsPage.tsx:8--22).
+\file{handleGenerate} (ReportsPage.tsx:161--230) fires three server calls in
+sequence and tracks a \file{step} state machine
+(\texttt{aggregating $\rightarrow$ generating $\rightarrow$ building\_pdf $\rightarrow$ done}):
+
+\begin{lstlisting}
+// 1) numbers
+const aggRes = await fetch("/api/reports/aggregate", { ...buildFilterPayload() });
+const aggSummary = await aggRes.json();            // ReportSummary
+// 2) AI prose
+const genRes = await fetch("/api/reports/generate", { body: JSON.stringify(aggSummary) });
+const { narrative, reportTitle, usedFallback } = await genRes.json();
+// 3) styled HTML
+const pdfRes = await fetch("/api/reports/pdf", { body: { narrative, summary, reportTitle } });
+const { html } = await pdfRes.json();
+\end{lstlisting}
+
+The narrative is rendered with \file{react-markdown} + \file{remark-gfm}. The PDF
+is built \textbf{client-side}: \file{jspdf} and \file{html2canvas} are
+dynamically imported, the rendered HTML is rasterised and sliced into A4 pages
+(ReportsPage.tsx:238--366).
+
+\begin{keypoint}
+The design rule (stated in the file header) is sound: \textbf{all numbers come
+from the aggregate route; AI only writes the prose.} This prevents the LLM from
+inventing statistics -- a good answer to ``how do you stop the AI hallucinating
+figures?''
+\end{keypoint}
+
+\subsection{Frontend state-flow summary}
+
+No Redux / Context / global store. Shared registry state lives in \file{page.tsx};
+each leaf component keeps its own state and recomputes from props with
+\file{useMemo}. ``Events'' between components are plain callbacks
+(\file{onNavigate}, \file{onAdd}, \file{onComplaintSubmitted}) plus a
+\file{refreshTrigger} counter. The only persistent client store is
+\file{localStorage}.
+
+% =====================================================================
+\section{The Python FastAPI ML Service}
+% =====================================================================
+
+Location: \file{road-health-system/Cibil\_Score\_Model/api/}. Three files:
+\file{main.py} (web layer), \file{road\_cibil\_inference.py} (scoring), and
+\file{schemas.py} (Pydantic models).
+
+\subsection{Web layer -- \file{main.py}}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item Loads the pickle \textbf{once} at startup via a FastAPI \file{lifespan}
+        context into a module singleton \file{\_predictor} (main.py:76--99). The
+        model path defaults to \file{road\_cibil\_model.pkl} and is overridable
+        with the \file{MODEL\_PATH} env var (main.py:53--55).
+  \item \file{GET /health} returns status + model version + training metrics
+        (main.py:154--170).
+  \item \file{POST /score} validates the body into \file{RoadFeatures}, calls
+        \file{predictor.predict(...)}, and returns \file{ScoreResponse}
+        (main.py:180--229). It maps \file{ValueError} to HTTP 422 and other
+        errors to 500; a global handler catches everything else.
+  \item CORS is restricted to localhost origins (main.py:125--135). Swagger UI is
+        served at \file{/docs}.
+\end{itemize}
+
+\subsection{Validation -- \file{schemas.py}}
+
+Pydantic v2. \file{RoadFeatures} gives every field a default (so partial payloads
+are valid), \file{ge}/\file{le} bounds, and a Swagger description. Validators force
+categoricals (\file{surface\_type}, \file{slope\_category}, \file{terrain\_type},
+\file{region\_type}, \file{monsoon\_rainfall\_category}) into allowed sets and
+assert \file{last\_major\_rehab\_year >= year\_constructed}
+(schemas.py:158--209).
+
+\subsection{The brain -- \file{road\_cibil\_inference.py}}
+
+\file{RoadCIBILPredictor.predict()} runs a small pipeline on a one-row DataFrame
+(inference.py:106--152): fill missing $\rightarrow$ encode categoricals
+$\rightarrow$ engineer features (\file{road\_age}, \file{years\_since\_rehab},
+\file{traffic\_stress}) $\rightarrow$ compute PDI $\rightarrow$ ML predict
+$\rightarrow$ blend.
+
+\subsubsection{Step 1: PDI and pseudo-CIBIL (deterministic)}
+
+\file{\_compute\_pdi} (inference.py:247--258):
+\[
+\text{PDI} = 100 \times \!\!\sum_{c \in \text{distress}} w_c \cdot
+\frac{\min(\max(x_c,0),\,\text{cap}_c)}{\text{cap}_c},
+\qquad
+\text{Pseudo\_CIBIL} = 100 - \text{PDI}.
+\]
+The weights \file{PDI\_WEIGHTS} sum to 1.0 (asserted at training time,
+\file{road\_cibil\_scoring.py:103}):
+
+\begin{center}
+\begin{tabularx}{0.92\textwidth}{@{}lXr@{}}
+\toprule
+\textbf{Distress feature} & & \textbf{weight} \\
+\midrule
+\file{iri\_value} & roughness & 0.22 \\
+\file{alligator\_cracking\_pct} & fatigue cracking & 0.18 \\
+\file{potholes\_per\_km} & & 0.14 \\
+\file{rutting\_depth\_mm} & & 0.12 \\
+\file{cracks\_longitudinal\_pct} & & 0.08 \\
+\file{cracks\_transverse\_per\_km} & & 0.07 \\
+\file{raveling\_pct} & aggregate loss & 0.07 \\
+\file{edge\_breaking\_pct} & & 0.06 \\
+\file{patches\_per\_km} & & 0.04 \\
+\file{pothole\_avg\_depth\_cm} & & 0.02 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{Step 2: ML prediction (RandomForest)}
+
+\file{\_ml\_predict} (inference.py:260--272) builds the feature matrix in the
+exact \file{feature\_cols} order, applies the stored scaler, and runs
+\file{RandomForestRegressor.predict}, clipped to 0--100. The model and scaler are
+unpacked from the pickle artifact (inference.py:73--85).
+
+\subsubsection{Step 3: the hybrid blend}
+
+The headline formula (inference.py:136--140):
+\[
+\text{Final\_CIBIL} = \mathrm{clip}\!\big(0.7\cdot \text{Pseudo\_CIBIL} + 0.3\cdot \text{ML\_predicted},\; 0,\; 100\big).
+\]
+Then \file{\_assign\_condition} bins the result into Good / Fair / Poor /
+Critical using \file{CONDITION\_BINS}/\file{CONDITION\_LABELS} from the artifact.
+
+\subsubsection{How the model was trained}
+
+\file{road\_cibil\_scoring.py} (and the notebook \file{Road\_CIBIL\_Scoring.ipynb})
+implement the offline pipeline: preprocess $\rightarrow$ generate the pseudo
+labels (PDI $\rightarrow$ Pseudo\_CIBIL) $\rightarrow$ train a
+\file{RandomForestRegressor} on \emph{X $\rightarrow$ Pseudo\_CIBIL}
+(road\_cibil\_scoring.py:347--405) $\rightarrow$ hybrid blend
+$\rightarrow$ export CSV + plots. The notebook is what actually
+\file{pickle.dump}s the artifact (\file{PSEUDO\_WEIGHT=0.7}, \file{ML\_WEIGHT=0.3},
+\file{model\_version="v1.0"}; ipynb:2537--2562).
+
+\begin{honest}
+Be ready to be honest about the ML's reported $R^2 \approx 0.9988$. The
+RandomForest is trained to predict \textbf{Pseudo\_CIBIL}, which is itself a
+deterministic function (\file{100 - PDI}) of the same input features. So the
+model is essentially \emph{re-learning the formula it is later blended with}. A
+near-perfect $R^2$ is therefore expected and is \textbf{not} evidence of real
+predictive power on unseen ground-truth condition. The honest framing: ``the ML
+branch is a smoothed approximation of the deterministic index, not an
+independent predictor; the hybrid is mostly the formula.'' This is a strong,
+mature thing to say in an interview.
+\end{honest}
+
+% =====================================================================
+\section{Data Storage -- The Honest Truth}
+% =====================================================================
+
+\begin{keypoint}
+There is \textbf{no database} in this project. Verified: no \file{mongoose},
+\file{mongodb}, \file{prisma}, \file{pg}, \file{sqlite}, \file{firebase}, etc. in
+\file{package.json} or anywhere in \file{src}. Data lives in three places.
+\end{keypoint}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Store} & \textbf{What's in it} & \textbf{Where} \\
+\midrule
+Static files & road registry, inspections, geometry &
+\file{public/road\_registry.csv} ($\approx$8.3\,MB, $\sim$16k rows),
+\file{public/inspection\_history.csv}, \file{public/ultimate\_dataset.json}
+($\approx$23\,MB), \file{public/NH.geojson} \\
+Browser \file{localStorage} & web-form / photo / browser-voice complaints &
+key \texttt{roadrakshak\_complaints} (\file{src/lib/complaintStore.ts:8}) \\
+In-memory array & phone (Twilio) complaints &
+\texttt{globalThis.\_ivrComplaints} (\file{ivr/process-recording/route.ts:41}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The registry/inspection CSVs are read in two ways: the client fetches them and
+parses with PapaParse (\file{dataLoader.ts:21}); the reports route reads them
+from disk with \file{fs} and a hand-written RFC-4180 parser
+(\file{aggregate/route.ts:64--82}). The two files are joined on a normalised
+\texttt{SEG-\#\#\#\#} segment number because their id formats differ
+(\file{dataLoader.ts:109--133}, \file{aggregate/route.ts:55--58}).
+
+\subsection{Why this is acceptable for the project's scope}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item It is a \textbf{demo / hackathon prototype}: the dataset is fixed and
+        read-only, so static files behave like a fast, version-controlled,
+        zero-ops ``database.''
+  \item Static files in \file{public/} are served directly and cached by the
+        browser/CDN -- no query layer needed for a read-mostly app.
+  \item \file{localStorage} is enough to demonstrate the complaint lifecycle
+        (create $\rightarrow$ acknowledge $\rightarrow$ resolve) without
+        standing up auth + a backend store.
+\end{itemize}
+
+\begin{honest}
+State the failure modes plainly: (1) \file{localStorage} is \textbf{per-browser}
+-- a complaint filed on one device is invisible on another, and an officer's
+status changes don't propagate to the citizen. (2) The in-memory IVR array is
+\textbf{per server process}: it is wiped on restart and, on any serverless /
+multi-instance deployment, different instances would hold different arrays
+(\file{globalThis} is not shared across them). (3) Nothing is durable. The
+correct production answer is ``move complaints to Postgres/Mongo behind the API
+and keep the CSVs as a seed import.''
+\end{honest}
+
+% =====================================================================
+\section{The Three Scoring Systems (and why they diverge)}\label{sec:scores}
+% =====================================================================
+
+This is the single most important nuance to get right. The project talks about
+``the Road-CIBIL score'' as if it were one thing. In the code there are
+\textbf{three} different computations, used on different screens, that do not
+agree.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{\#} & \textbf{Formula \& file} & \textbf{Used by} \\
+\midrule
+1 & \textbf{\file{fallbackScore}} (heuristic) -- \file{scoring.ts:74}.
+\quad \texttt{0.30*PCI + 0.25*IRInorm + 0.25*Distress + 0.20*AgeScore},
+with \texttt{IRInorm = max(0, 100 - IRI*8)}. &
+Bulk registry load (\file{dataLoader.ts:147}); therefore RegistryTable + the
+whole Inspection Scheduler. \\[4pt]
+2 & \textbf{\file{cibilFromPci}} (reports heuristic) -- \file{aggregate/route.ts:34}.
+\quad \texttt{round((PCI*0.6 + IRInorm*0.4)*10)/10},
+with \texttt{IRInorm = clip(100 - (IRI-1)*12)}. &
+The entire Reports module (all report numbers). \\[4pt]
+3 & \textbf{RandomForest hybrid} -- FastAPI \file{road\_cibil\_inference.py:136}.
+\quad \texttt{0.7*pseudoCIBIL + 0.3*ML}. &
+\textbf{Only} \file{RoadDetailModal} (single road) and \file{AddRoadModal}. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Why they diverge}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Performance.} The bulk loader explicitly avoids the ML service:
+        ``calling it 16k times would take $\approx$50 minutes''
+        (\file{dataLoader.ts:135--137}). So the table/scheduler use the instant
+        local heuristic, and the ML model is reserved for the one-road detail
+        view. That is a reasonable engineering decision.
+  \item \textbf{Independent evolution.} The reports route was written separately
+        and grew its own lightweight formula rather than importing
+        \file{scoring.ts} or calling FastAPI -- so even the two heuristics
+        normalise IRI differently (\texttt{IRI*8} vs \texttt{(IRI-1)*12}) and weight
+        PCI differently (0.30 vs 0.60).
+  \item \textbf{Band thresholds also differ.} \file{scoring.ts:31} bands by the
+        \emph{CIBIL} score (A+ $\geq$90 ... E $<$30); the reports route bands by
+        raw \emph{PCI} (\file{aggregate/route.ts:155}). Same letters, different
+        inputs.
+\end{itemize}
+
+\begin{honest}
+The file comment ``\emph{ALL scoring authority lives in the FastAPI ML backend}''
+(\file{scoring.ts:6}) is \textbf{aspirational, not true}. In practice the ML
+backend scores at most a handful of roads (whatever the user clicks). If asked
+``which score is the real one?'', the honest answer is: ``there are three, by
+design and by drift -- the heuristic for the bulk table because the ML service
+is too slow at 16k calls, a separate heuristic in the reports module, and the
+RandomForest hybrid only on the single-road detail view. If I were hardening
+this I'd pick one, pre-compute it in a batch job, and store it.''
+\end{honest}
+
+% =====================================================================
+\section{External Services: Real vs Mocked}
+% =====================================================================
+
+\subsection{Google Gemini -- genuinely integrated}
+
+Four distinct uses, each with a non-AI fallback so the app never hard-fails:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Use} & \textbf{Where} & \textbf{Fallback if no key / error} \\
+\midrule
+Transcribe IVR audio & \file{process-recording/route.ts:200} (raw REST, inline base64 audio) & placeholder text \\
+Parse complaint text $\rightarrow$ JSON & \file{parse-complaint/route.ts:28}; also inside process-recording & multilingual keyword parser (\file{fallbackParse}) \\
+Photo classify / verify & \file{verify-photo/route.ts:119} (analyze \& verify modes) & ``inconclusive'' response \\
+Report narrative & \file{reports/generate/route.ts:95} (SDK, tries 3 models) & full template report (\file{generateTemplateReport}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Models referenced: \file{gemini-2.5-flash}, \file{gemini-2.0-flash},
+\file{gemini-2.0-flash-lite}. Key via \file{GEMINI\_API\_KEY} env var.
+
+\begin{keypoint}
+The fallback-everywhere pattern is a genuine strength worth highlighting: the
+photo form still works without a key (just no auto-fill), reports still generate
+(template instead of prose), and IVR still stores a record. ``Graceful
+degradation around the LLM'' is a good design point to claim -- because it is
+actually in the code.
+\end{keypoint}
+
+\subsection{Twilio -- real telephony, hand-rolled}
+
+The IVR flow (\file{src/app/api/ivr/}) is a real Twilio Programmable Voice
+integration: \file{voice} greets and gathers a language digit, \file{record}
+plays a localized prompt and records up to 60\,s, \file{handle-recording} gives a
+ticket number synchronously, and \file{process-recording} (the async
+\file{recordingStatusCallback}) downloads the audio and runs the Gemini pipeline.
+Voices use Amazon Polly (\file{Polly.Aditi}) in hi/en/mr.
+
+\begin{honest}
+Two honest qualifiers: (1) as noted, the \file{twilio} \textbf{SDK is unused} --
+it's hand-written TwiML XML + a Basic-auth \file{fetch} for the recording. (2) To
+actually receive calls you need a public URL (the status route even prints
+``use ngrok'' instructions, \file{ivr/status/route.ts:42}). So in a local demo
+the phone path typically isn't live; the browser-voice and photo paths are what
+you'd actually show.
+\end{honest}
+
+\subsection{The mock in the middle}
+
+The photo ``AI detections'' (bounding boxes / crack polygons) are
+\file{generateMockDetections} -- random geometry, not a detector
+(\file{detectionTypes.ts:38}). Gemini's classification is real; the boxes are
+visualization theatre. Always separate these two when describing the feature.
+
+% =====================================================================
+\section{Key Design Decisions \& Trade-offs}
+% =====================================================================
+
+\begin{enumerate}[leftmargin=1.4em, itemsep=4pt]
+  \item \textbf{Heuristic for bulk, ML for detail.} Avoids 16k slow HTTP calls;
+        keeps the table instant. Trade-off: the table's score and the detail
+        view's score can differ for the same road. (\file{dataLoader.ts:135})
+  \item \textbf{Numbers from code, prose from AI (reports).} The LLM never sees
+        raw records and never produces statistics -- it only narrates a
+        pre-computed summary. Prevents hallucinated figures.
+        (\file{reports/generate/route.ts})
+  \item \textbf{Fallback for every AI call.} The product is usable with no API
+        key. Trade-off: more code paths to maintain.
+  \item \textbf{Single-page manual routing.} Simpler state sharing, snappy tab
+        switches, no router boilerplate. Trade-off: no deep links, no
+        code-splitting per route, everything is one client bundle.
+  \item \textbf{Leaflet via refs, not React state.} The map is mutated
+        imperatively so React re-renders never rebuild 16k features. Trade-off:
+        the map logic is outside React's model and harder to reason about.
+        (\file{GeoView.tsx})
+  \item \textbf{Client-side PDF.} \file{jspdf}+\file{html2canvas} keep PDF
+        generation off the server. Trade-off: output quality depends on the
+        browser; large reports are heavy. (\file{ReportsPage.tsx:238})
+  \item \textbf{Separate ML microservice.} Python owns scikit-learn; Node never
+        touches the model. Clean language boundary. Trade-off: a second process
+        to run, and a hard-coded \file{localhost:8000} URL.
+\end{enumerate}
+
+% =====================================================================
+\section{Honest Limitations}
+% =====================================================================
+
+\begin{honest}
+A candid limitations list (all verified in code) -- being able to volunteer
+these is more impressive than hiding them:
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{No persistence / no sync.} localStorage is per-browser; the IVR
+        array is per-process and lost on restart. No shared database.
+  \item \textbf{Three divergent scores} (Section~\ref{sec:scores}); the ``ML is
+        authoritative'' comment is false in practice.
+  \item \textbf{ML $R^2$ is inflated} -- the forest regresses onto its own
+        deterministic pseudo-label, not real ground truth.
+  \item \textbf{Mocked detection boxes} (\file{generateMockDetections}).
+  \item \textbf{Twilio SDK unused}; phone path needs a public tunnel to demo.
+  \item \textbf{\file{/api/parse-complaint} is orphaned} (no caller).
+  \item \textbf{Hard-coded ``today'' = 2026} in scheduler / fallback / reports
+        (\file{scheduler.ts:76} etc.).
+  \item \textbf{Dead code:} \file{Sidebar.tsx}, the \file{demo/} folder.
+  \item \textbf{No auth, no rate limiting, no tests} beyond
+        \file{api/test\_inference.py}; secrets only via env vars.
+  \item \textbf{Hard-coded \file{localhost:8000}} for the ML service
+        (\file{scoring.ts:25}) -- not configurable per environment.
+  \item \textbf{Map condition colours come from a dataset column}, independent of
+        all three computed scores.
+\end{itemize}
+\end{honest}
+
+Where the domain writeup's limitations are \emph{actually} true in the code: yes,
+road data really is fragmented and this app does unify the \emph{view} (one map +
+one table over the merged dataset); and yes, citizen feedback really is captured
+through multiple channels. Those claims hold.
+
+% =====================================================================
+\section{Interview Q\&A (Honest, Code-Accurate)}
+% =====================================================================
+
+\textbf{Q1. Give me the architecture in two sentences.}
+\begin{interview}
+It's a Next.js 16 full-stack app whose App-Router API routes act as a
+backend-for-frontend, plus a separate Python FastAPI microservice that owns the
+RandomForest scoring model. The Next layer also integrates Google Gemini (LLM
+for transcription, parsing, photo classification, report prose) and Twilio (phone
+IVR); there's no database -- data is in static CSV/JSON, browser localStorage,
+and one in-memory array.
+\end{interview}
+
+\textbf{Q2. Where does the database live?}
+\begin{interview}
+There isn't one -- by design, for a prototype. The road registry and inspection
+history are CSVs in \file{public/}; the map data is large JSON; citizen
+complaints from the web/photo/browser-voice paths go to \file{localStorage}
+(\file{complaintStore.ts}), and phone complaints go to an in-memory array on the
+server (\file{process-recording/route.ts}). I can tell you exactly why that's
+fine for the scope and exactly how I'd productionise it: move complaints to
+Postgres behind the API and keep the CSVs as a seed import.
+\end{interview}
+
+\textbf{Q3. Walk me through what happens when a citizen calls the hotline.}
+\begin{interview}
+Twilio hits \file{/api/ivr/voice} (greeting + language gather), redirects to
+\file{/api/ivr/record} (prompt + \texttt{<Record>}), and when they hang up
+\file{/api/ivr/handle-recording} reads back a ticket number. Separately, Twilio's
+\file{recordingStatusCallback} hits \file{/api/ivr/process-recording}, which
+downloads the audio with Basic auth, sends it to Gemini to transcribe, sends the
+transcript to Gemini to extract structured fields (type, severity, district,
+urgency), and pushes the result into the in-memory array. The dashboard polls
+\file{/api/ivr/complaints} every 5 seconds and shows it.
+\end{interview}
+
+\textbf{Q4. You said ``ML model'' -- what is it and how is it served?}
+\begin{interview}
+A scikit-learn RandomForestRegressor, pickled ($\sim$45\,MB) and loaded once at
+FastAPI startup into a singleton via a lifespan context. \file{POST /score}
+validates the input with a Pydantic model, computes a deterministic Pavement
+Distress Index (a weighted sum of ten distress metrics), derives
+pseudo-CIBIL = 100 $-$ PDI, runs the forest, and returns the hybrid
+\texttt{0.7*pseudo + 0.3*ML}, clipped to 0--100, plus a condition band.
+\end{interview}
+
+\textbf{Q5. That $R^2$ of 0.9988 is suspicious. Defend it.}
+\begin{interview}
+I won't oversell it. The forest is trained to predict pseudo-CIBIL, which is
+itself a closed-form function (100 $-$ PDI) of the same inputs -- so it's
+essentially re-learning the formula it's later averaged with. A near-perfect
+$R^2$ is therefore expected and is \emph{not} evidence of predictive skill on
+independent ground-truth condition. The honest description is ``the ML branch is
+a smoothed approximation of the index, and the hybrid is mostly the
+deterministic formula.'' To make it a real model I'd need labelled outcomes --
+e.g., measured condition at a later date -- and train against those.
+\end{interview}
+
+\textbf{Q6. How many scoring formulas are there, really?}
+\begin{interview}
+Three, and they disagree. The bulk table and scheduler use a local heuristic
+(\file{fallbackScore}, weighted PCI/IRI/distress/age) because calling the ML
+service 16{,}000 times would take about 50 minutes. The reports module uses its
+own lighter formula (\texttt{0.6*PCI + 0.4*IRInorm}). The RandomForest hybrid is
+only invoked on the single-road detail modal and the add-road form. It's a
+known inconsistency; the clean fix is one batch-computed score stored once.
+\end{interview}
+
+\textbf{Q7. The photo feature -- is that real computer vision?}
+\begin{interview}
+Half. Gemini genuinely classifies the photo: is it a road, what's the issue,
+how severe, plus a description that auto-fills the form. But the bounding boxes
+drawn on the image are \emph{mocked} -- \file{generateMockDetections} produces
+random rectangles/polygons seeded by the issue type. I'd never claim object
+detection; the classification is the real AI, the boxes are visualization.
+\end{interview}
+
+\textbf{Q8. How do you stop the report AI from making up numbers?}
+\begin{interview}
+The pipeline is split: \file{/api/reports/aggregate} computes every statistic in
+code from the CSVs and returns a structured summary; \file{/api/reports/generate}
+sends only that summary to Gemini with a strict prompt that says ``use only these
+numbers.'' The LLM writes prose, never figures. And if Gemini fails or there's no
+key, a deterministic template report is generated from the same numbers, so it
+always works.
+\end{interview}
+
+\textbf{Q9. Why is the registry instant but the detail view has a loading state?}
+\begin{interview}
+Because they use different scoring paths. The registry is bulk-scored locally
+(synchronous heuristic) so it renders immediately. The detail modal starts with
+that same fallback number, then fires an async \file{POST} to the FastAPI ML
+service and swaps in the RandomForest hybrid when it returns -- that's the
+``ML scoring...'' to ``ML v1.0'' indicator you see.
+\end{interview}
+
+\textbf{Q10. How does the map stay fast with 16k segments?}
+\begin{interview}
+Leaflet is driven imperatively through refs, not React state, so re-renders never
+rebuild the layers. Geometry (GeoJSON) is joined to attributes (JSON) once at
+init. The risk layer caps markers at 500, sorted by severity, and only segments
+crossing percentile thresholds get a marker. Layer toggling adds/removes existing
+Leaflet layers rather than recreating them.
+\end{interview}
+
+\textbf{Q11. Where do the three complaint channels converge?}
+\begin{interview}
+Only in the dashboard. Phone complaints sit in the server's in-memory array;
+browser-voice and photo complaints sit in localStorage. The dashboard polls the
+server array every 5\,s, maps it to the unified \file{Complaint} type, and merges
+it with localStorage by id. There's no shared backend store -- that's the main
+thing I'd change.
+\end{interview}
+
+\textbf{Q12. What's the data join between roads and inspections?}
+\begin{interview}
+The two CSVs use different id formats, but both end in \texttt{SEG-<digits>}. I
+normalise to that numeric segment id and join on it -- in the loader for the
+client and in the reports route for the server (\file{aggregate/route.ts:55}).
+\end{interview}
+
+\textbf{Q13. Is this deployed? Could it be?}
+\begin{interview}
+It runs locally: \file{next dev} for the app and \file{uvicorn} for the ML
+service. To deploy I'd need to externalise the \file{localhost:8000} URL, host
+the FastAPI service somewhere reachable, give Twilio a public webhook URL
+(currently ngrok in the instructions), and -- most importantly -- replace
+localStorage + the in-memory array with a real database, because serverless
+instances won't share that array.
+\end{interview}
+
+\textbf{Q14. What would you refactor first?}
+\begin{interview}
+Unify the score: pick the hybrid, pre-compute it for all segments in a batch job,
+store it, and have the table, scheduler, reports, and detail view all read the
+same number. That removes the biggest correctness smell in one move.
+\end{interview}
+
+\textbf{Q15. Why React 19 + the React Compiler here?}
+\begin{interview}
+\file{next.config.ts} sets \texttt{reactCompiler: true}, so the compiler
+auto-memoises components -- useful given how many \file{useMemo}-heavy lists and
+maps the UI renders. It's a recent stack choice (Next 16, React 19), consistent
+with the project being new.
+\end{interview}
+
+\textbf{Q16. How is the inspection priority actually computed?}
+\begin{interview}
+In \file{scheduler.ts}: a base due-interval comes from the CIBIL tier, then it's
+shrunk by risk multipliers (flood/landslide/ghat/heavy-traffic/age/distress) and
+a monsoon multiplier; priority is bucketed from CIBIL plus overdue days; the
+action is chosen from a nine-tier ladder from \texttt{emergency\_reconstruction}
+to \texttt{monitoring\_only}. A composite priority score sorts the list. Note it
+reads the fallback health score, not the ML one.
+\end{interview}
+
+\textbf{Q17. What did you personally build vs. integrate?}
+\begin{interview}
+[Tailor honestly to your role.] The frontend is the bulk of the work -- the
+single-page orchestrator, the Leaflet GeoView with three layer modes, the
+registry table, the scheduler UI and its record-inspection flow, the
+three-channel complaint subsystem, and the reports pipeline UI. The ML service
+is a separate FastAPI app, and Gemini/Twilio are integrations behind the API
+routes.
+\end{interview}
+
+\textbf{Q18. Biggest weakness if this went to production tomorrow?}
+\begin{interview}
+Data durability and consistency: no shared store means complaints don't sync
+across devices or survive a restart, and three different score formulas mean the
+``same'' road can show different health numbers on different screens. Both are
+fixable -- a database plus one canonical score -- but as-is it's a demo, and I'd
+say so.
+\end{interview}
+
+% =====================================================================
+\section{Anti-Over-Claiming Cheat Sheet}\label{sec:cheat}
+% =====================================================================
+
+The accompanying domain writeup is aspirational and contradicts the repository in
+several places. Memorise this table so you never accidentally repeat a claim the
+code doesn't support.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+\toprule
+\textbf{What the writeup / project comments claim} & \textbf{What the code actually does (cited)} \\
+\midrule
+``MongoDB'' / a real database & No database at all. CSV/JSON in \file{public/}, browser \file{localStorage} (\file{complaintStore.ts:8}), in-memory \file{globalThis} array (\file{process-recording/route.ts:41}). \\
+\addlinespace
+``Append-only condition ledger'' / immutable history & No ledger. Complaint status is mutated in place (\file{updateComplaintStatus}, \file{complaintStore.ts:60}); inspection ``records'' just append to an in-memory array on the road object. \\
+\addlinespace
+``Unified FastAPI backend'' & The main backend is \textbf{Next.js API routes}. FastAPI is a \emph{separate, narrow} microservice that only does \file{/score} and \file{/health} (\file{Cibil\_Score\_Model/api/main.py}). \\
+\addlinespace
+``No ML model'' & There \emph{is} a RandomForestRegressor, pickled and served by FastAPI (\file{road\_cibil\_inference.py}). \\
+\addlinespace
+``All scoring authority lives in the ML backend'' (code comment, \file{scoring.ts:6}) & False in practice. Bulk table/scheduler use \file{fallbackScore}; reports use \file{cibilFromPci}; ML is hit only by the detail modal + add-road. \\
+\addlinespace
+``AI object detection on photos'' & Gemini does \emph{classification}; the bounding boxes are \file{generateMockDetections} random geometry (\file{detectionTypes.ts:38}). \\
+\addlinespace
+``Twilio SDK integration'' & \file{twilio} is in \file{package.json} but never imported; TwiML is hand-written, recordings fetched with Basic auth. \\
+\addlinespace
+``16{,}000 roads scored by the ML model'' & The 16k bulk scores come from the local heuristic; the ML service scores only roads the user clicks (\file{dataLoader.ts:135}). \\
+\addlinespace
+``Real-time complaint sync'' & 5-second client polling of an in-memory array (\file{ComplaintsDashboard.tsx:447}); no cross-device sync. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\section*{Appendix A: File Map (Quick Reference)}
+\addcontentsline{toc}{section}{Appendix A: File Map}
+% =====================================================================
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Path} & \textbf{Role} \\
+\midrule
+\file{src/app/page.tsx} & Single-page orchestrator, tab routing, shared state \\
+\file{src/app/layout.tsx} & Root layout, fonts, metadata \\
+\file{src/components/GeoView.tsx} & Leaflet map, 3 layer modes \\
+\file{src/components/RegistryTable.tsx} & Sortable/paginated asset table \\
+\file{src/components/RoadDetailModal.tsx} & One-road detail; upgrades to ML score \\
+\file{src/components/AddRoadModal.tsx} & Add road; calls ML score \\
+\file{src/components/InspectionScheduler.tsx} & Priority/action/due scheduling UI \\
+\file{src/components/ComplaintsDashboard.tsx} & Ops console; polls + merges complaints \\
+\file{src/components/CitizenIVR.tsx} & In-browser voice/keypad widget (Web Speech) \\
+\file{src/components/PhotoComplaint.tsx} & AI photo report; calls verify-photo \\
+\file{src/components/ImageDetectionOverlay.tsx} & Canvas detection boxes (mock data) \\
+\file{src/components/ReportsPage.tsx} & 3-stage report pipeline + client PDF \\
+\file{src/lib/scoring.ts} & ML client + \file{fallbackScore} heuristic \\
+\file{src/lib/scheduler.ts} & Scheduling engine \\
+\file{src/lib/reportAggregator.ts} & Report filter + aggregation engine \\
+\file{src/lib/complaintStore.ts} & localStorage complaint CRUD \\
+\file{src/lib/detectionTypes.ts} & \file{generateMockDetections} (mock) \\
+\file{src/lib/dataLoader.ts} & CSV fetch/parse + bulk fallback scoring \\
+\file{src/app/api/ivr/*} & Twilio IVR flow + in-memory store \\
+\file{src/app/api/verify-photo/route.ts} & Gemini photo analyze/verify \\
+\file{src/app/api/parse-complaint/route.ts} & Gemini text parse (orphaned) \\
+\file{src/app/api/reports/\{aggregate,generate,pdf\}} & Report pipeline routes \\
+\file{Cibil\_Score\_Model/api/main.py} & FastAPI app (\file{/score}, \file{/health}) \\
+\file{Cibil\_Score\_Model/api/road\_cibil\_inference.py} & Predictor (PDI + RF + hybrid) \\
+\file{Cibil\_Score\_Model/api/schemas.py} & Pydantic request/response models \\
+\file{Cibil\_Score\_Model/road\_cibil\_scoring.py} & Offline training pipeline \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\section*{Appendix B: How to Run (for a Live Demo)}
+\addcontentsline{toc}{section}{Appendix B: How to Run}
+% =====================================================================
+
+\begin{lstlisting}
+# Terminal 1 -- the ML microservice
+cd road-health-system/Cibil_Score_Model/api
+uvicorn main:app --host 0.0.0.0 --port 8000     # Swagger at /docs
+
+# Terminal 2 -- the Next.js app
+cd road-health-system
+npm install
+npm run dev                                      # http://localhost:3000
+
+# Optional env (.env.local in road-health-system/)
+#   GEMINI_API_KEY=...           (photo AI, transcription, report prose)
+#   TWILIO_ACCOUNT_SID=...       (phone IVR -- needs a public URL, e.g. ngrok)
+#   TWILIO_AUTH_TOKEN=...
+#   TWILIO_PHONE_NUMBER=...
+#   NEXT_PUBLIC_APP_URL=...      (your public tunnel for Twilio webhooks)
+\end{lstlisting}
+
+Without any keys the app still runs: the registry, map, scheduler and reports work
+fully; the photo form works but won't auto-fill; reports fall back to the
+template narrative; the browser-voice complaint widget works (it never needed a
+key).
+
+\begin{keypoint}
+Final reminder for Tuesday: lead with what is genuinely strong -- a polished,
+data-dense five-tool dashboard; a real LLM integration with graceful fallbacks;
+a clean ML microservice boundary -- and \emph{volunteer} the honest gaps (no DB,
+three scores, mocked boxes) before you're asked. Owning the limitations is what
+separates ``I built a demo'' from ``I understand this system.''
+\end{keypoint}
+
+\end{document}
