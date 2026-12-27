@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Road Raksha — India Road Health System",
   description:
     "Digital road condition management system with CIBIL-style health scoring for India's national highways",
+  alternates: { canonical: "https://www.sahildhawane.in/road-rakshak" },
 };
 
 export default function RootLayout({

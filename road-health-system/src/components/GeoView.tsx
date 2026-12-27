@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Loader2, Map, Search, X, ChevronDown, Layers, BarChart2, Sun, Moon, AlertTriangle, Activity, MessageSquareWarning } from "lucide-react";
+import { BASE } from "@/lib/base";
 
 /* ── Types ─────────────────────────────────────────────── */
 interface SegmentData {
@@ -493,7 +494,7 @@ export default function GeoView() {
       // ── Load data ──
       let allData: AllHighwaysData = {};
       try {
-        const res = await fetch("/ultimate_dataset.json");
+        const res = await fetch(`${BASE}/ultimate_dataset.json`);
         allData = await res.json();
       } catch (e) { console.error("Failed to load highway data", e); }
 
@@ -505,7 +506,7 @@ export default function GeoView() {
 
       // ── Load GeoJSON ──
       try {
-        const geoRes  = await fetch("/NH.geojson");
+        const geoRes  = await fetch(`${BASE}/NH.geojson`);
         const geojson: GeoJSON.FeatureCollection = await geoRes.json();
 
         const featuresByRef: Record<string, GeoJSON.Feature[]> = {};

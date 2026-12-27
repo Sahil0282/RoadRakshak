@@ -43,6 +43,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { ReportSummary, ReportType } from "@/lib/reportAggregator";
+import { BASE } from "@/lib/base";
 
 // ─── Report Type Config ──────────────────────────────────────
 
@@ -168,7 +169,7 @@ export default function ReportsPage() {
 
     try {
       // Step 1: Aggregate
-      const aggRes = await fetch("/api/reports/aggregate", {
+      const aggRes = await fetch(`${BASE}/api/reports/aggregate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildFilterPayload()),
@@ -186,7 +187,7 @@ export default function ReportsPage() {
 
       // Step 2: Generate AI narrative
       setStep("generating");
-      const genRes = await fetch("/api/reports/generate", {
+      const genRes = await fetch(`${BASE}/api/reports/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(aggSummary),
@@ -207,7 +208,7 @@ export default function ReportsPage() {
 
       // Step 3: Build PDF HTML
       setStep("building_pdf");
-      const pdfRes = await fetch("/api/reports/pdf", {
+      const pdfRes = await fetch(`${BASE}/api/reports/pdf`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ narrative: aiNarrative, summary: aggSummary, reportTitle: title }),

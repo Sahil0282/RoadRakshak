@@ -36,6 +36,7 @@ import {
   updateComplaintStatus,
   seedDemoComplaints,
 } from "@/lib/complaintStore";
+import { BASE } from "@/lib/base";
 
 /* ─── Constants ─────────────────────────────────────────── */
 
@@ -335,7 +336,7 @@ export default function ComplaintsDashboard({
   // Fetch IVR API complaints
   const fetchIVRComplaints = useCallback(async () => {
     try {
-      const res = await fetch("/api/ivr/complaints");
+      const res = await fetch(`${BASE}/api/ivr/complaints`);
       if (!res.ok) return;
       const data = await res.json();
 

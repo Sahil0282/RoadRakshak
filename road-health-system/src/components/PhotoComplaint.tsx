@@ -25,6 +25,7 @@ import { ComplaintType, ComplaintSeverity } from "@/lib/types";
 import { addComplaint } from "@/lib/complaintStore";
 import { Detection } from "@/lib/detectionTypes";
 import ImageDetectionOverlay from "./ImageDetectionOverlay";
+import { BASE } from "@/lib/base";
 
 /* ─── Constants ──────────────────────────────────────── */
 
@@ -164,7 +165,7 @@ export default function PhotoComplaint({ onComplaintSubmitted }: PhotoComplaintP
     setIsAnalyzing(true);
     setAnalysisError(null);
     try {
-      const res = await fetch("/api/verify-photo", {
+      const res = await fetch(`${BASE}/api/verify-photo`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ image_base64: imageData, mode: "analyze" }),

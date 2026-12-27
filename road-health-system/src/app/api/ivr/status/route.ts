@@ -21,10 +21,10 @@ export async function GET(req: NextRequest) {
     status: "ok",
     config: {
       appUrl,
-      twilioSid: hasTwilioSid ? `${process.env.TWILIO_ACCOUNT_SID!.slice(0, 8)}...` : "NOT SET",
+      twilioSid: hasTwilioSid ? "SET" : "NOT SET",
       twilioToken: hasTwilioToken ? "SET (hidden)" : "NOT SET ⚠️",
       twilioPhone: process.env.TWILIO_PHONE_NUMBER || "NOT SET ⚠️",
-      geminiKey: hasGemini ? `${process.env.GEMINI_API_KEY!.slice(0, 10)}...` : "NOT SET ⚠️",
+      geminiKey: hasGemini ? "SET" : "NOT SET ⚠️",
     },
     ivrFlow: {
       step1_webhook: `${appUrl}/api/ivr/voice`,

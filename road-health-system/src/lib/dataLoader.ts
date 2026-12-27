@@ -1,6 +1,7 @@
 import Papa from "papaparse";
 import { RoadRecord, InspectionRecord, RoadWithScore } from "./types";
 import { fallbackScore } from "./scoring";
+import { BASE } from "@/lib/base";
 
 function parseBool(val: string): boolean {
   return val === "TRUE" || val === "true" || val === "1";
@@ -19,8 +20,8 @@ function parseNullNum(val: string): number | null {
 
 export async function loadRoadRegistry(): Promise<RoadWithScore[]> {
   const [registryRes, inspectionRes] = await Promise.all([
-    fetch("/road_registry.csv"),
-    fetch("/inspection_history.csv"),
+    fetch(`${BASE}/road_registry.csv`),
+    fetch(`${BASE}/inspection_history.csv`),
   ]);
 
   const registryText = await registryRes.text();
