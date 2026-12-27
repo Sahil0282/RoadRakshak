@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Loader2, Map, Search, X, ChevronDown, Layers, BarChart2, Sun, Moon, AlertTriangle, Activity, MessageSquareWarning } from "lucide-react";
 import { BASE } from "@/lib/base";
+import { basemap } from "@/lib/basemaps";
 
 /* ── Types ─────────────────────────────────────────────── */
 interface SegmentData {
@@ -242,7 +243,7 @@ function getHighwayColor(name: string): string {
 export default function GeoView() {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
-  const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const tileLayerRef = useRef<L.LayerGroup | null>(null);
   const highwayLayersRef = useRef<Record<string, L.GeoJSON>>({});     // conditions layer
   const riskLayersRef    = useRef<Record<string, L.GeoJSON>>({});     // risk layer
   const hotspotLayerRef  = useRef<L.LayerGroup | null>(null);         // accident hotspot markers
@@ -420,19 +421,8 @@ export default function GeoView() {
     setTheme(prev => {
       const next: ThemeMode = prev === "light" ? "satellite" : prev === "satellite" ? "dark" : prev === "dark" ? "vintage" : "light";
       if (tileLayerRef.current) map.removeLayer(tileLayerRef.current);
-      const tileUrl =
-        next === "satellite" ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        : next === "dark"    ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        : next === "vintage" ? "https://tiles.stadiamaps.com/tiles/stamen_toner_lite/{z}/{x}/{y}{r}.png"
-        : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
-      const attribution =
-        next === "satellite" ? "&copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics"
-        : next === "vintage"
-          ? "&copy; <a href='https://stamen.com'>Stamen Design</a> &copy; OpenStreetMap"
-          : "&copy; CartoDB &copy; OpenStreetMap";
-      const newTile = L.tileLayer(tileUrl, { attribution, maxZoom: 19 });
+      const newTile = basemap(L, next);
       newTile.addTo(map);
-      newTile.bringToBack();
       tileLayerRef.current = newTile;
       return next;
     });
@@ -484,9 +474,7 @@ export default function GeoView() {
       const map = L.map(mapRef.current, { zoomControl: false }).setView([18.5, 74.0], 8);
       mapInstanceRef.current = map;
 
-      const tile = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-        attribution: "&copy; CartoDB &copy; OpenStreetMap", maxZoom: 19,
-      });
+      const tile = basemap(L, "light");
       tile.addTo(map);
       tileLayerRef.current = tile;
       L.control.zoom({ position: "bottomright" }).addTo(map);
